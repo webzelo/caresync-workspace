@@ -14,6 +14,9 @@ import { Reveal } from "@/components/motion/reveal";
 import { PageContainer } from "@/components/layout/page-container";
 import { SectionHeader } from "@/components/layout/section-header";
 import { Button } from "@/components/ui/button";
+import { TrustMetricsSection } from "@/components/public/trust-metrics-section";
+import { TestimonialsSection } from "@/components/public/testimonials-section";
+
 import {
   Card,
   CardContent,
@@ -90,6 +93,11 @@ export default function Home() {
           </div>
         </PageContainer>
       </section>
+
+
+      <TrustMetricsSection />
+
+      <TestimonialsSection />
 
       <section
         id="ai-assistant"

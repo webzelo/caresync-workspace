@@ -1,9 +1,9 @@
 
 import { z } from "zod";
 
-// ------------------------------------------
-// PUBLIC TAXONOMY TYPES
-// ------------------------------------------
+// =====================================================
+// 1. PUBLIC TAXONOMY TYPES
+// =====================================================
 
 export type PublicTaxonomy = {
   departments: string[];
@@ -20,9 +20,9 @@ export type DoctorSearchResponse = {
   total: number;
 };
 
-// ------------------------------------------
-// DEPARTMENT TYPES
-// ------------------------------------------
+// =====================================================
+// 2. MEDICAL DEPARTMENT TYPES
+// =====================================================
 
 export type PublicDepartment = {
   _id: string;
@@ -42,12 +42,12 @@ const publicDepartmentSchema = z.object({
   specialistCount: z.number().int().nonnegative(),
 });
 
-// ------------------------------------------
-// FEATURED DOCTOR TYPES
-// ------------------------------------------
+// =====================================================
+// 3. FEATURED DOCTOR TYPES
+// =====================================================
 
 const featuredDoctorSchema = z.object({
-  id: z.union([z.string(), z.number()]).transform((value) => String(value)),
+  id: z.union([z.string(), z.number()]).transform(String),
   name: z.string().trim().min(1),
   specialization: z.string().trim().min(1),
   qualifications: z
@@ -73,10 +73,52 @@ export type FeaturedDoctorsResult = {
   available: boolean;
 };
 
-// ------------------------------------------
-// FALLBACK TAXONOMY
-// Used only by existing search dropdowns.
-// ------------------------------------------
+// =====================================================
+// 4. TRUST METRICS TYPES
+// =====================================================
+
+export type PublicStatistics = {
+  verifiedSpecialists: number;
+  activeClinics: number;
+  completedConsultations: number;
+  averagePatientRating: number | null;
+  publishedReviews: number;
+};
+
+const publicStatisticsSchema = z.object({
+  verifiedSpecialists: z.number().int().nonnegative(),
+  activeClinics: z.number().int().nonnegative(),
+  completedConsultations: z.number().int().nonnegative(),
+  averagePatientRating: z.number().min(0).max(5).nullable(),
+  publishedReviews: z.number().int().nonnegative(),
+});
+
+// =====================================================
+// 5. PATIENT TESTIMONIAL TYPES
+// =====================================================
+
+export type PublicTestimonial = {
+  _id: string;
+  rating: number;
+  comment: string;
+  createdAt: string | null;
+  doctorName: string;
+  patientLabel: string;
+};
+
+const publicTestimonialSchema = z.object({
+  _id: z.union([z.string(), z.number()]).transform(String),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().min(1),
+  createdAt: z.string().nullish().transform((value) => value ?? null),
+  doctorName: z.string().trim().min(1),
+  patientLabel: z.string().trim().min(1),
+});
+
+// =====================================================
+// 6. FALLBACK TAXONOMY
+// Used by existing doctor search dropdowns only.
+// =====================================================
 
 export const fallbackTaxonomy: PublicTaxonomy = {
   departments: [
@@ -99,9 +141,9 @@ export const fallbackTaxonomy: PublicTaxonomy = {
   ],
 };
 
-// ------------------------------------------
-// API RESPONSE HELPERS
-// ------------------------------------------
+// =====================================================
+// 7. COMMON API RESPONSE HELPERS
+// =====================================================
 
 function asRecord(
   value: unknown,
@@ -119,7 +161,6 @@ function getResponseData(payload: unknown): unknown {
     : payload;
 }
 
-// Supports both string arrays and department objects.
 async function readStringArray(
   response: Response,
 ): Promise<string[]> {
@@ -175,9 +216,10 @@ function readTotal(payload: unknown): number | null {
   return Array.isArray(data) ? data.length : null;
 }
 
-// ------------------------------------------
-// PUBLIC DEPARTMENT CARDS API
-// ------------------------------------------
+// =====================================================
+// 8. MEDICAL DEPARTMENT CARDS API
+// GET /api/v1/departments
+// =====================================================
 
 export async function getPublicDepartmentCards(
   signal?: AbortSignal,
@@ -203,11 +245,10 @@ export async function getPublicDepartmentCards(
   }
 
   const payload: unknown = await response.json();
-  const raw = getResponseData(payload);
 
   const parsed = z
     .array(publicDepartmentSchema)
-    .safeParse(raw);
+    .safeParse(getResponseData(payload));
 
   if (!parsed.success) {
     throw new Error("Invalid department API response");
@@ -216,9 +257,9 @@ export async function getPublicDepartmentCards(
   return parsed.data;
 }
 
-// ------------------------------------------
-// EXISTING DOCTOR SEARCH TAXONOMY API
-// ------------------------------------------
+// =====================================================
+// 9. DOCTOR SEARCH TAXONOMY API
+// =====================================================
 
 export async function getPublicDepartments(
   signal?: AbortSignal,
@@ -286,9 +327,10 @@ export async function getPublicTaxonomy(
   };
 }
 
-// ------------------------------------------
-// FEATURED DOCTORS API
-// ------------------------------------------
+// =====================================================
+// 10. FEATURED DOCTORS API
+// GET /api/v1/doctors/featured
+// =====================================================
 
 export async function getFeaturedDoctors(
   signal?: AbortSignal,
@@ -317,11 +359,10 @@ export async function getFeaturedDoctors(
   }
 
   const payload: unknown = await response.json();
-  const raw = getResponseData(payload);
 
   const parsed = z
     .array(featuredDoctorSchema)
-    .safeParse(raw);
+    .safeParse(getResponseData(payload));
 
   return {
     doctors: parsed.success ? parsed.data : [],
@@ -329,9 +370,10 @@ export async function getFeaturedDoctors(
   };
 }
 
-// ------------------------------------------
-// DOCTOR SEARCH API
-// ------------------------------------------
+// =====================================================
+// 11. DOCTOR SEARCH API
+// GET /api/v1/doctors/search
+// =====================================================
 
 export async function searchDoctors(
   filters: DoctorSearchFilters,
@@ -374,10 +416,96 @@ export async function searchDoctors(
 
     const total = readTotal(await response.json());
 
-    return total === null
-      ? null
-      : { total };
+    return total === null ? null : { total };
   } catch {
     return null;
   }
+}
+
+// =====================================================
+// 12. TRUST METRICS API
+// GET /api/v1/public/statistics
+// =====================================================
+
+export async function getPublicStatistics(
+  signal?: AbortSignal,
+): Promise<PublicStatistics> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!baseUrl) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured");
+  }
+
+  const response = await fetch(
+    `${baseUrl}/api/v1/public/statistics`,
+    {
+      cache: "no-store",
+      signal,
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Statistics request failed with status ${response.status}`,
+    );
+  }
+
+  const payload: unknown = await response.json();
+
+  const parsed = publicStatisticsSchema.safeParse(
+    getResponseData(payload),
+  );
+
+  if (!parsed.success) {
+    throw new Error("Invalid homepage statistics response");
+  }
+
+  return parsed.data;
+}
+
+// =====================================================
+// 13. PATIENT TESTIMONIALS API
+// GET /api/v1/public/testimonials
+// =====================================================
+
+export async function getPublicTestimonials(
+  signal?: AbortSignal,
+  limit = 6,
+): Promise<PublicTestimonial[]> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!baseUrl) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured");
+  }
+
+  const safeLimit = Math.min(
+    12,
+    Math.max(1, Math.floor(limit)),
+  );
+
+  const response = await fetch(
+    `${baseUrl}/api/v1/public/testimonials?limit=${safeLimit}`,
+    {
+      cache: "no-store",
+      signal,
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Testimonials request failed with status ${response.status}`,
+    );
+  }
+
+  const payload: unknown = await response.json();
+
+  const parsed = z
+    .array(publicTestimonialSchema)
+    .safeParse(getResponseData(payload));
+
+  if (!parsed.success) {
+    throw new Error("Invalid patient testimonials response");
+  }
+
+  return parsed.data;
 }
