@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRightIcon, ShieldCheckIcon } from "lucide-react";
 import { AssistantCta } from "@/components/public/assistant-cta";
-import { SpecialistSearch } from "@/components/public/specialist-search";
 import { Reveal } from "@/components/motion/reveal";
 import { PageContainer } from "@/components/layout/page-container";
 import { SectionHeader } from "@/components/layout/section-header";
@@ -45,7 +44,7 @@ export function HeroSection() {
             action={
               <div className="mt-5 flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button asChild size="lg" className="w-full sm:w-auto">
-                  <Link href="#specialists">
+                  <Link href="#doctor-search">
                     Find a specialist
                     <ArrowRightIcon aria-hidden="true" />
                   </Link>
@@ -58,13 +57,9 @@ export function HeroSection() {
       </PageContainer>
 
       <PageContainer size="narrow">
-        <Reveal trigger="mount" delay={0.12} className="mt-10">
-          <SpecialistSearch />
-        </Reveal>
-
         <Reveal
           trigger="mount"
-          delay={0.2}
+          delay={0.12}
           className="mt-12 grid gap-4 sm:grid-cols-3"
         >
           {trustMetrics.map((metric) => (

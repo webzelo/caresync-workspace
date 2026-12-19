@@ -9,6 +9,7 @@ import {
   VideoIcon,
 } from "lucide-react";
 import { AssistantCta } from "@/components/public/assistant-cta";
+import { DoctorSearchSection } from "@/components/public/doctor-search-section";
 import { HeroSection } from "@/components/public/hero-section";
 import { Reveal } from "@/components/motion/reveal";
 import { PageContainer } from "@/components/layout/page-container";
@@ -78,6 +79,7 @@ export default function Home() {
   return (
     <>
       <HeroSection />
+      <DoctorSearchSection />
 
       <section
         id="specialists"
