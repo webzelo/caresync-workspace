@@ -68,7 +68,7 @@ export function SectionHeader({
         </p>
       )}
 
-      {action && <div className={cn("mt-1", centered && "mx-auto")}>{action}</div>}
+      {action && <div className={cn("mt-1", centered && "mx-auto w-full")}>{action}</div>}
     </div>
   );
 }
