@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export type PublicTaxonomy = {
   departments: string[];
   cities: string[];
@@ -11,6 +13,28 @@ export type DoctorSearchFilters = {
 
 export type DoctorSearchResponse = {
   total: number;
+};
+
+const featuredDoctorSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform((value) => String(value)),
+  name: z.string().trim().min(1),
+  specialization: z.string().trim().min(1),
+  qualifications: z
+    .union([z.array(z.string().trim().min(1)), z.string().trim().min(1)])
+    .transform((value) => (Array.isArray(value) ? value : [value])),
+  experienceYears: z.number().int().nonnegative(),
+  consultationFee: z.number().nonnegative(),
+  currency: z.string().trim().min(1).optional().default("BDT"),
+  imageUrl: z.string().trim().min(1).nullish(),
+  profileUrl: z.string().trim().min(1).nullish(),
+  verified: z.boolean().optional().default(true),
+});
+
+export type FeaturedDoctor = z.infer<typeof featuredDoctorSchema>;
+
+export type FeaturedDoctorsResult = {
+  doctors: FeaturedDoctor[];
+  available: boolean;
 };
 
 export const fallbackTaxonomy: PublicTaxonomy = {
@@ -97,6 +121,31 @@ export async function getPublicTaxonomy(signal?: AbortSignal): Promise<PublicTax
   } catch {
     return fallbackTaxonomy;
   }
+}
+
+export async function getFeaturedDoctors(
+  signal?: AbortSignal,
+): Promise<FeaturedDoctorsResult> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!baseUrl) {
+    return { doctors: [], available: false };
+  }
+
+  const response = await fetch(`${baseUrl}/api/v1/doctors/featured`, {
+    cache: "no-store",
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Featured doctors request failed with status ${response.status}`);
+  }
+
+  const payload: unknown = await response.json();
+  const raw = Array.isArray(payload) ? payload : asRecord(payload)?.data;
+  const parsed = z.array(featuredDoctorSchema).safeParse(raw);
+
+  return { doctors: parsed.success ? parsed.data : [], available: true };
 }
 
 export async function searchDoctors(

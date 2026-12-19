@@ -1,15 +1,13 @@
 import {
-  BrainIcon,
-  BabyIcon,
   CalendarDaysIcon,
   CreditCardIcon,
-  HeartPulseIcon,
   SearchIcon,
   SparklesIcon,
   VideoIcon,
 } from "lucide-react";
 import { AssistantCta } from "@/components/public/assistant-cta";
 import { DoctorSearchSection } from "@/components/public/doctor-search-section";
+import { FeaturedDoctorsSection } from "@/components/public/featured-doctors-section";
 import { HeroSection } from "@/components/public/hero-section";
 import { Reveal } from "@/components/motion/reveal";
 import { PageContainer } from "@/components/layout/page-container";
@@ -20,28 +18,9 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-const featuredSpecialties = [
-  {
-    title: "Cardiology",
-    description: "Heart and circulatory care from verified cardiologists.",
-    icon: HeartPulseIcon,
-  },
-  {
-    title: "Neurology",
-    description: "Specialist evaluation for brain, nerve, and spine concerns.",
-    icon: BrainIcon,
-  },
-  {
-    title: "Pediatrics",
-    description: "Child-focused consultations with trusted pediatricians.",
-    icon: BabyIcon,
-  },
-];
 
 const departments = [
   "Cardiology",
@@ -81,42 +60,7 @@ export default function Home() {
       <HeroSection />
       <DoctorSearchSection />
 
-      <section
-        id="specialists"
-        aria-labelledby="specialists-heading"
-        className="py-[var(--section-space)]"
-      >
-        <PageContainer>
-          <Reveal>
-            <SectionHeader
-              id="specialists-heading"
-              eyebrow="Featured specialists"
-              eyebrowVariant="outline"
-              title="Find the right care, faster"
-              description="Browse trusted specialties and move directly into verified profiles as the catalog becomes available."
-            />
-          </Reveal>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredSpecialties.map(({ title, description, icon: Icon }, index) => (
-              <Reveal key={title} delay={index * 0.06} className="h-full">
-                <Card className="h-full shadow-card">
-                  <CardHeader>
-                    <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <CardTitle className="mt-3">{title}</CardTitle>
-                    <CardDescription>{description}</CardDescription>
-                  </CardHeader>
-                  <CardFooter className="mt-auto">
-                    <Badge variant="secondary">Verified</Badge>
-                  </CardFooter>
-                </Card>
-              </Reveal>
-            ))}
-          </div>
-        </PageContainer>
-      </section>
+      <FeaturedDoctorsSection />
 
       <section
         id="departments"
