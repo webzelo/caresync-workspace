@@ -1,4 +1,9 @@
+
 import { z } from "zod";
+
+// ------------------------------------------
+// PUBLIC TAXONOMY TYPES
+// ------------------------------------------
 
 export type PublicTaxonomy = {
   departments: string[];
@@ -15,13 +20,44 @@ export type DoctorSearchResponse = {
   total: number;
 };
 
+// ------------------------------------------
+// DEPARTMENT TYPES
+// ------------------------------------------
+
+export type PublicDepartment = {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  icon?: string | null;
+  specialistCount: number;
+};
+
+const publicDepartmentSchema = z.object({
+  _id: z.union([z.string(), z.number()]).transform(String),
+  name: z.string().trim().min(1),
+  slug: z.string().trim().min(1),
+  description: z.string().nullish(),
+  icon: z.string().nullish(),
+  specialistCount: z.number().int().nonnegative(),
+});
+
+// ------------------------------------------
+// FEATURED DOCTOR TYPES
+// ------------------------------------------
+
 const featuredDoctorSchema = z.object({
   id: z.union([z.string(), z.number()]).transform((value) => String(value)),
   name: z.string().trim().min(1),
   specialization: z.string().trim().min(1),
   qualifications: z
-    .union([z.array(z.string().trim().min(1)), z.string().trim().min(1)])
-    .transform((value) => (Array.isArray(value) ? value : [value])),
+    .union([
+      z.array(z.string().trim().min(1)),
+      z.string().trim().min(1),
+    ])
+    .transform((value) =>
+      Array.isArray(value) ? value : [value],
+    ),
   experienceYears: z.number().int().nonnegative(),
   consultationFee: z.number().nonnegative(),
   currency: z.string().trim().min(1).optional().default("BDT"),
@@ -36,6 +72,11 @@ export type FeaturedDoctorsResult = {
   doctors: FeaturedDoctor[];
   available: boolean;
 };
+
+// ------------------------------------------
+// FALLBACK TAXONOMY
+// Used only by existing search dropdowns.
+// ------------------------------------------
 
 export const fallbackTaxonomy: PublicTaxonomy = {
   departments: [
@@ -58,25 +99,54 @@ export const fallbackTaxonomy: PublicTaxonomy = {
   ],
 };
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : null;
+// ------------------------------------------
+// API RESPONSE HELPERS
+// ------------------------------------------
+
+function asRecord(
+  value: unknown,
+): Record<string, unknown> | null {
+  return value !== null && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
-async function readStringArray(response: Response): Promise<string[]> {
+function getResponseData(payload: unknown): unknown {
+  const record = asRecord(payload);
+
+  return record && "data" in record
+    ? record.data
+    : payload;
+}
+
+// Supports both string arrays and department objects.
+async function readStringArray(
+  response: Response,
+): Promise<string[]> {
   if (!response.ok) {
-    throw new Error(`Taxonomy request failed with status ${response.status}`);
+    throw new Error(
+      `Taxonomy request failed with status ${response.status}`,
+    );
   }
 
   const payload: unknown = await response.json();
-  const values = Array.isArray(payload) ? payload : asRecord(payload)?.data;
+  const values = getResponseData(payload);
 
   if (!Array.isArray(values)) {
     return [];
   }
 
-  return values.filter(
-    (value): value is string => typeof value === "string" && value.trim().length > 0,
-  );
+  return values.flatMap((value): string[] => {
+    if (typeof value === "string" && value.trim()) {
+      return [value.trim()];
+    }
+
+    const item = asRecord(value);
+
+    return typeof item?.name === "string" && item.name.trim()
+      ? [item.name.trim()]
+      : [];
+  });
 }
 
 function readTotal(payload: unknown): number | null {
@@ -85,6 +155,7 @@ function readTotal(payload: unknown): number | null {
   }
 
   const record = asRecord(payload);
+
   if (!record) {
     return null;
   }
@@ -94,34 +165,130 @@ function readTotal(payload: unknown): number | null {
   }
 
   const meta = asRecord(record.meta);
+
   if (meta && typeof meta.total === "number") {
     return meta.total;
   }
 
-  return Array.isArray(record.data) ? record.data.length : null;
+  const data = getResponseData(payload);
+
+  return Array.isArray(data) ? data.length : null;
 }
 
-export async function getPublicTaxonomy(signal?: AbortSignal): Promise<PublicTaxonomy> {
+// ------------------------------------------
+// PUBLIC DEPARTMENT CARDS API
+// ------------------------------------------
+
+export async function getPublicDepartmentCards(
+  signal?: AbortSignal,
+): Promise<PublicDepartment[]> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   if (!baseUrl) {
-    return fallbackTaxonomy;
+    throw new Error("NEXT_PUBLIC_API_URL is not configured");
+  }
+
+  const response = await fetch(
+    `${baseUrl}/api/v1/departments`,
+    {
+      cache: "no-store",
+      signal,
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Departments request failed with status ${response.status}`,
+    );
+  }
+
+  const payload: unknown = await response.json();
+  const raw = getResponseData(payload);
+
+  const parsed = z
+    .array(publicDepartmentSchema)
+    .safeParse(raw);
+
+  if (!parsed.success) {
+    throw new Error("Invalid department API response");
+  }
+
+  return parsed.data;
+}
+
+// ------------------------------------------
+// EXISTING DOCTOR SEARCH TAXONOMY API
+// ------------------------------------------
+
+export async function getPublicDepartments(
+  signal?: AbortSignal,
+): Promise<string[]> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!baseUrl) {
+    return fallbackTaxonomy.departments;
   }
 
   try {
-    const [departments, cities] = await Promise.all([
-      fetch(`${baseUrl}/api/v1/departments`, { cache: "no-store", signal }).then(readStringArray),
-      fetch(`${baseUrl}/api/v1/cities`, { cache: "no-store", signal }).then(readStringArray),
-    ]);
+    const departments = await fetch(
+      `${baseUrl}/api/v1/departments`,
+      {
+        cache: "no-store",
+        signal,
+      },
+    ).then(readStringArray);
 
-    return {
-      departments: departments.length > 0 ? departments : fallbackTaxonomy.departments,
-      cities: cities.length > 0 ? cities : fallbackTaxonomy.cities,
-    };
+    return departments.length > 0
+      ? departments
+      : fallbackTaxonomy.departments;
   } catch {
-    return fallbackTaxonomy;
+    return fallbackTaxonomy.departments;
   }
 }
+
+export async function getPublicCities(
+  signal?: AbortSignal,
+): Promise<string[]> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!baseUrl) {
+    return fallbackTaxonomy.cities;
+  }
+
+  try {
+    const cities = await fetch(
+      `${baseUrl}/api/v1/cities`,
+      {
+        cache: "no-store",
+        signal,
+      },
+    ).then(readStringArray);
+
+    return cities.length > 0
+      ? cities
+      : fallbackTaxonomy.cities;
+  } catch {
+    return fallbackTaxonomy.cities;
+  }
+}
+
+export async function getPublicTaxonomy(
+  signal?: AbortSignal,
+): Promise<PublicTaxonomy> {
+  const [departments, cities] = await Promise.all([
+    getPublicDepartments(signal),
+    getPublicCities(signal),
+  ]);
+
+  return {
+    departments,
+    cities,
+  };
+}
+
+// ------------------------------------------
+// FEATURED DOCTORS API
+// ------------------------------------------
 
 export async function getFeaturedDoctors(
   signal?: AbortSignal,
@@ -129,24 +296,42 @@ export async function getFeaturedDoctors(
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   if (!baseUrl) {
-    return { doctors: [], available: false };
+    return {
+      doctors: [],
+      available: false,
+    };
   }
 
-  const response = await fetch(`${baseUrl}/api/v1/doctors/featured`, {
-    cache: "no-store",
-    signal,
-  });
+  const response = await fetch(
+    `${baseUrl}/api/v1/doctors/featured`,
+    {
+      cache: "no-store",
+      signal,
+    },
+  );
 
   if (!response.ok) {
-    throw new Error(`Featured doctors request failed with status ${response.status}`);
+    throw new Error(
+      `Featured doctors request failed with status ${response.status}`,
+    );
   }
 
   const payload: unknown = await response.json();
-  const raw = Array.isArray(payload) ? payload : asRecord(payload)?.data;
-  const parsed = z.array(featuredDoctorSchema).safeParse(raw);
+  const raw = getResponseData(payload);
 
-  return { doctors: parsed.success ? parsed.data : [], available: true };
+  const parsed = z
+    .array(featuredDoctorSchema)
+    .safeParse(raw);
+
+  return {
+    doctors: parsed.success ? parsed.data : [],
+    available: true,
+  };
 }
+
+// ------------------------------------------
+// DOCTOR SEARCH API
+// ------------------------------------------
 
 export async function searchDoctors(
   filters: DoctorSearchFilters,
@@ -159,12 +344,15 @@ export async function searchDoctors(
   }
 
   const params = new URLSearchParams();
+
   if (filters.name) {
     params.set("name", filters.name);
   }
+
   if (filters.department) {
     params.set("department", filters.department);
   }
+
   if (filters.city) {
     params.set("city", filters.city);
   }
@@ -174,7 +362,10 @@ export async function searchDoctors(
   try {
     const response = await fetch(
       `${baseUrl}/api/v1/doctors/search${query ? `?${query}` : ""}`,
-      { cache: "no-store", signal },
+      {
+        cache: "no-store",
+        signal,
+      },
     );
 
     if (!response.ok) {
@@ -182,7 +373,10 @@ export async function searchDoctors(
     }
 
     const total = readTotal(await response.json());
-    return total === null ? null : { total };
+
+    return total === null
+      ? null
+      : { total };
   } catch {
     return null;
   }

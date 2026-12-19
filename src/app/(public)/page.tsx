@@ -6,13 +6,13 @@ import {
   VideoIcon,
 } from "lucide-react";
 import { AssistantCta } from "@/components/public/assistant-cta";
+import { DepartmentCardsSection } from "@/components/public/department-cards-section";
 import { DoctorSearchSection } from "@/components/public/doctor-search-section";
 import { FeaturedDoctorsSection } from "@/components/public/featured-doctors-section";
 import { HeroSection } from "@/components/public/hero-section";
 import { Reveal } from "@/components/motion/reveal";
 import { PageContainer } from "@/components/layout/page-container";
 import { SectionHeader } from "@/components/layout/section-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,15 +21,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-const departments = [
-  "Cardiology",
-  "Neurology",
-  "Pediatrics",
-  "Dermatology",
-  "Orthopedics",
-  "General Medicine",
-];
 
 const workflowSteps = [
   {
@@ -62,31 +53,7 @@ export default function Home() {
 
       <FeaturedDoctorsSection />
 
-      <section
-        id="departments"
-        aria-labelledby="departments-heading"
-        className="border-y border-border/70 bg-card py-[var(--section-space)]"
-      >
-        <PageContainer>
-          <Reveal>
-            <SectionHeader
-              id="departments-heading"
-              eyebrow="Clinics & departments"
-              eyebrowVariant="outline"
-              title="Care organized around your needs"
-              description="Explore the core specialties CareSync supports. Provider profiles are added by verified operators."
-            />
-          </Reveal>
-
-          <Reveal delay={0.1} className="mt-8 flex flex-wrap gap-2">
-            {departments.map((department) => (
-              <Badge key={department} variant="secondary" className="px-3 py-1.5 text-sm">
-                {department}
-              </Badge>
-            ))}
-          </Reveal>
-        </PageContainer>
-      </section>
+      <DepartmentCardsSection />
 
       <section
         id="how-it-works"
