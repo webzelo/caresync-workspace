@@ -1,0 +1,94 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { MenuIcon } from "lucide-react";
+import { publicNavItems } from "@/lib/navigation";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { AuthActions } from "./auth-actions";
+import { AccountMenu, type AccountUser } from "./account-menu";
+import { Logo } from "./logo";
+
+type NavbarProps = {
+  user?: AccountUser;
+};
+
+export function Navbar({ user }: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Logo />
+
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {publicNavItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-2 md:flex">
+          {user ? <AccountMenu user={user} /> : <AuthActions />}
+        </div>
+
+        <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
+          <DialogTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="lg:hidden"
+              aria-label="Open navigation menu"
+            >
+              <MenuIcon className="size-5" aria-hidden="true" />
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="top-0 left-0 flex h-dvh max-h-dvh w-[min(88vw,22rem)] translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-r p-0 sm:max-w-none">
+            <DialogHeader className="border-b p-5 text-left">
+              <Logo />
+              <DialogTitle className="sr-only">CareSync navigation</DialogTitle>
+              <DialogDescription className="sr-only">
+                Choose a section or sign in to your account.
+              </DialogDescription>
+            </DialogHeader>
+
+            <nav aria-label="Mobile" className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
+              {publicNavItems.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="border-t p-4">
+              {user ? (
+                <AccountMenu user={user} className="w-full justify-start" />
+              ) : (
+                <AuthActions className="flex-col items-stretch [&>button]:w-full" />
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </header>
+  );
+}
