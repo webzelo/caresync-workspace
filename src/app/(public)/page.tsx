@@ -12,6 +12,8 @@ import {
 import { AssistantCta } from "@/components/public/assistant-cta";
 import { SpecialistSearch } from "@/components/public/specialist-search";
 import { Reveal } from "@/components/motion/reveal";
+import { PageContainer } from "@/components/layout/page-container";
+import { SectionHeader } from "@/components/layout/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -82,7 +84,10 @@ const workflowSteps = [
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-border/70 bg-gradient-to-b from-secondary/50 via-background to-background py-16 sm:py-20 lg:py-24">
+      <section
+        aria-labelledby="hero-heading"
+        className="relative overflow-hidden border-b border-border/70 bg-gradient-to-b from-secondary/50 via-background to-background py-16 sm:py-20 lg:py-24"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-0 size-96 rounded-full bg-primary/10 blur-3xl"
@@ -92,79 +97,97 @@ export default function Home() {
           className="pointer-events-none absolute bottom-0 left-0 size-80 rounded-full bg-accent/20 blur-3xl"
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <PageContainer>
           <Reveal className="mx-auto max-w-3xl text-center">
-            <Badge variant="secondary" className="mb-5 px-3 py-1">
-              <ShieldCheckIcon aria-hidden="true" />
-              Verified specialist network
-            </Badge>
-            <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Trusted specialist care, arranged with confidence
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              CareSync brings verified doctors, transparent fees, and simple appointment booking into one calm,
-              secure healthcare workspace.
-            </p>
+            <SectionHeader
+              id="hero-heading"
+              headingLevel={1}
+              align="center"
+              eyebrow={
+                <>
+                  <ShieldCheckIcon aria-hidden="true" />
+                  Verified specialist network
+                </>
+              }
+              title="Trusted specialist care, arranged with confidence"
+              description="CareSync brings verified doctors, transparent fees, and simple appointment booking into one calm, secure healthcare workspace."
+            />
           </Reveal>
 
-          <Reveal delay={0.1} className="mx-auto mt-10 max-w-4xl">
+        </PageContainer>
+
+        <PageContainer size="narrow">
+          <Reveal delay={0.1} className="mt-10">
             <SpecialistSearch />
           </Reveal>
 
-          <Reveal delay={0.16} className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
+          <Reveal delay={0.16} className="mt-12 grid gap-4 sm:grid-cols-3">
             {trustMetrics.map((metric) => (
-              <div key={metric.label} className="rounded-xl border border-border/70 bg-card/80 p-4 text-center shadow-soft">
-                <p className="font-heading text-2xl font-semibold tracking-tight text-primary">{metric.value}</p>
+              <div
+                key={metric.label}
+                className="rounded-xl border border-border/70 bg-card/80 p-4 text-center shadow-soft"
+              >
+                <p className="font-heading text-2xl font-semibold tracking-tight text-primary">
+                  {metric.value}
+                </p>
                 <p className="mt-1 text-xs font-medium text-muted-foreground">{metric.label}</p>
               </div>
             ))}
           </Reveal>
-        </div>
+        </PageContainer>
       </section>
 
-      <section id="specialists" className="mx-auto max-w-7xl px-4 py-[var(--section-space)] sm:px-6 lg:px-8">
-        <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <Badge variant="outline">Featured specialists</Badge>
-            <h2 className="mt-4 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
-              Find the right care, faster
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Browse trusted specialties and move directly into verified profiles as the catalog becomes available.
-            </p>
-          </div>
-        </Reveal>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredSpecialties.map(({ title, description, icon: Icon }, index) => (
-            <Reveal key={title} delay={index * 0.06} className="h-full">
-              <Card className="h-full shadow-card">
-                <CardHeader>
-                  <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <CardTitle className="mt-3">{title}</CardTitle>
-                  <CardDescription>{description}</CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto">
-                  <Badge variant="secondary">Verified</Badge>
-                </CardFooter>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section id="departments" className="border-y border-border/70 bg-card py-[var(--section-space)]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section
+        id="specialists"
+        aria-labelledby="specialists-heading"
+        className="py-[var(--section-space)]"
+      >
+        <PageContainer>
           <Reveal>
-            <Badge variant="outline">Clinics &amp; departments</Badge>
-            <h2 className="mt-4 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
-              Care organized around your needs
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Explore the core specialties CareSync supports. Provider profiles are added by verified operators.
-            </p>
+            <SectionHeader
+              id="specialists-heading"
+              eyebrow="Featured specialists"
+              eyebrowVariant="outline"
+              title="Find the right care, faster"
+              description="Browse trusted specialties and move directly into verified profiles as the catalog becomes available."
+            />
+          </Reveal>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredSpecialties.map(({ title, description, icon: Icon }, index) => (
+              <Reveal key={title} delay={index * 0.06} className="h-full">
+                <Card className="h-full shadow-card">
+                  <CardHeader>
+                    <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <CardTitle className="mt-3">{title}</CardTitle>
+                    <CardDescription>{description}</CardDescription>
+                  </CardHeader>
+                  <CardFooter className="mt-auto">
+                    <Badge variant="secondary">Verified</Badge>
+                  </CardFooter>
+                </Card>
+              </Reveal>
+            ))}
+          </div>
+        </PageContainer>
+      </section>
+
+      <section
+        id="departments"
+        aria-labelledby="departments-heading"
+        className="border-y border-border/70 bg-card py-[var(--section-space)]"
+      >
+        <PageContainer>
+          <Reveal>
+            <SectionHeader
+              id="departments-heading"
+              eyebrow="Clinics & departments"
+              eyebrowVariant="outline"
+              title="Care organized around your needs"
+              description="Explore the core specialties CareSync supports. Provider profiles are added by verified operators."
+            />
           </Reveal>
 
           <Reveal delay={0.1} className="mt-8 flex flex-wrap gap-2">
@@ -174,39 +197,51 @@ export default function Home() {
               </Badge>
             ))}
           </Reveal>
-        </div>
+        </PageContainer>
       </section>
 
-      <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-[var(--section-space)] sm:px-6 lg:px-8">
-        <Reveal>
-          <Badge variant="outline">How CareSync works</Badge>
-          <h2 className="mt-4 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
-            Four steps from search to consultation
-          </h2>
-        </Reveal>
+      <section
+        id="how-it-works"
+        aria-labelledby="how-it-works-heading"
+        className="py-[var(--section-space)]"
+      >
+        <PageContainer>
+          <Reveal>
+            <SectionHeader
+              id="how-it-works-heading"
+              eyebrow="How CareSync works"
+              eyebrowVariant="outline"
+              title="Four steps from search to consultation"
+            />
+          </Reveal>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {workflowSteps.map(({ title, description, icon: Icon }, index) => (
-            <Reveal key={title} delay={index * 0.06} className="h-full">
-              <Card className="h-full shadow-card">
-                <CardHeader>
-                  <span className="text-xs font-semibold tracking-wide text-primary uppercase">
-                    Step {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="mt-2 grid size-10 place-items-center rounded-xl bg-secondary text-secondary-foreground">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <CardTitle className="mt-2">{title}</CardTitle>
-                  <CardDescription>{description}</CardDescription>
-                </CardHeader>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {workflowSteps.map(({ title, description, icon: Icon }, index) => (
+              <Reveal key={title} delay={index * 0.06} className="h-full">
+                <Card className="h-full shadow-card">
+                  <CardHeader>
+                    <span className="text-xs font-semibold tracking-wide text-primary uppercase">
+                      Step {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="mt-2 grid size-10 place-items-center rounded-xl bg-secondary text-secondary-foreground">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <CardTitle className="mt-2">{title}</CardTitle>
+                    <CardDescription>{description}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Reveal>
+            ))}
+          </div>
+        </PageContainer>
       </section>
 
-      <section id="ai-assistant" className="border-t border-border/70 bg-card py-[var(--section-space)]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section
+        id="ai-assistant"
+        aria-labelledby="ai-assistant-heading"
+        className="border-t border-border/70 bg-card py-[var(--section-space)]"
+      >
+        <PageContainer>
           <Reveal>
             <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-secondary/70 via-card to-accent/25 shadow-card">
               <CardContent className="flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between sm:py-12">
@@ -214,7 +249,10 @@ export default function Home() {
                   <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-soft">
                     <SparklesIcon className="size-5" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+                  <h2
+                    id="ai-assistant-heading"
+                    className="mt-4 font-heading text-2xl font-semibold tracking-tight sm:text-3xl"
+                  >
                     AI Health Assistant
                   </h2>
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -229,26 +267,30 @@ export default function Home() {
               </CardContent>
             </Card>
           </Reveal>
-        </div>
+        </PageContainer>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-[var(--section-space)] sm:px-6 lg:px-8">
-        <Reveal className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-primary px-6 py-8 text-primary-foreground shadow-card sm:flex-row sm:items-center">
-          <div>
-            <h2 className="font-heading text-xl font-semibold tracking-tight">Ready when you are</h2>
-            <p className="mt-1 text-sm text-primary-foreground">
-              Create an account to keep appointments, payments, and care notes in one place.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" type="button" disabled title="Available with the auth stage">
-              Log in
-            </Button>
-            <Button variant="secondary" type="button" disabled title="Available with the auth stage">
-              Register
-            </Button>
-          </div>
-        </Reveal>
+      <section aria-labelledby="cta-heading" className="py-[var(--section-space)]">
+        <PageContainer>
+          <Reveal className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-primary px-6 py-8 text-primary-foreground shadow-card sm:flex-row sm:items-center">
+            <div>
+              <h2 id="cta-heading" className="font-heading text-xl font-semibold tracking-tight">
+                Ready when you are
+              </h2>
+              <p className="mt-1 text-sm text-primary-foreground">
+                Create an account to keep appointments, payments, and care notes in one place.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="secondary" type="button" disabled title="Available with the auth stage">
+                Log in
+              </Button>
+              <Button variant="secondary" type="button" disabled title="Available with the auth stage">
+                Register
+              </Button>
+            </div>
+          </Reveal>
+        </PageContainer>
       </section>
     </>
   );
