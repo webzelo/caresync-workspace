@@ -47,7 +47,7 @@ export default function LoginPage() {
       toast.success("Signed in");
       if (role === "ADMIN") router.push("/admin/doctors");
       else if (role === "OPERATOR") router.push("/operator/profile");
-      else router.push("/");
+      else router.push("/user/dashboard");
     } finally {
       setLoading(false);
     }
@@ -78,3 +78,4 @@ export default function LoginPage() {
     </main>
   );
 }
+
