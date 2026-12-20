@@ -19,6 +19,8 @@ export default function OperatorSlotsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editFee, setEditFee] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -53,13 +55,20 @@ export default function OperatorSlotsPage() {
     toast.success("Slot removed"); setRefresh((n) => n + 1);
   }
 
-  async function edit(slot: Slot) {
+  function startEdit(slot: Slot) {
+    setEditingId(slot._id);
+    setEditFee(String(slot.consultationFee));
+  }
+
+  async function saveEdit(slotId: string) {
     const token = getToken(); if (!token) return;
-    const fee = window.prompt("New consultation fee (BDT)", String(slot.consultationFee));
-    if (fee === null) return;
-    const res = await apiFetch<Slot>(`/api/v1/operator/slots/${slot._id}`, { method: "PATCH", body: JSON.stringify({ consultationFee: Number(fee) }) }, token);
+    const fee = Number(editFee);
+    if (!Number.isFinite(fee) || fee < 0) { toast.error("Enter a valid consultation fee"); return; }
+    setSaving(true);
+    const res = await apiFetch<Slot>(`/api/v1/operator/slots/${slotId}`, { method: "PATCH", body: JSON.stringify({ consultationFee: fee }) }, token);
+    setSaving(false);
     if (!res.success) { toast.error(res.message || "Could not update slot"); return; }
-    toast.success("Slot updated"); setRefresh((n) => n + 1);
+    toast.success("Slot updated"); setEditingId(null); setRefresh((n) => n + 1);
   }
 
   return (
@@ -97,8 +106,24 @@ export default function OperatorSlotsPage() {
                 <div className="font-medium">{s.date} � {s.startTime}-{s.endTime}</div>
                 <div className="text-muted-foreground">{s.mode} � BDT {s.consultationFee} � <span className="font-medium text-foreground">{s.status}</span></div>
               </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => void edit(s)} disabled={s.status !== "AVAILABLE"}>Edit fee</Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {editingId === s._id ? (
+                  <>
+                    <label className="sr-only" htmlFor={`fee-${s._id}`}>New consultation fee</label>
+                    <Input
+                      id={`fee-${s._id}`}
+                      className="w-32"
+                      type="number"
+                      min={0}
+                      value={editFee}
+                      onChange={(event) => setEditFee(event.target.value)}
+                    />
+                    <Button size="sm" onClick={() => void saveEdit(s._id)} disabled={saving}>Save</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
+                  </>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => startEdit(s)} disabled={s.status !== "AVAILABLE"}>Edit fee</Button>
+                )}
                 <Button size="sm" variant="destructive" onClick={() => void remove(s._id)} disabled={s.status !== "AVAILABLE"}>Remove</Button>
               </div>
             </div>

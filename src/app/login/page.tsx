@@ -46,7 +46,7 @@ export default function LoginPage() {
       const role = meBody?.data?.role;
       toast.success("Signed in");
       if (role === "ADMIN") router.push("/admin/doctors");
-      else if (role === "OPERATOR") router.push("/operator/profile");
+      else if (role === "OPERATOR") router.push("/operator/dashboard");
       else router.push("/user/dashboard");
     } finally {
       setLoading(false);
