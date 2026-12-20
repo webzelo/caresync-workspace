@@ -1,4 +1,4 @@
-
+﻿
 import { z } from "zod";
 
 // =====================================================
@@ -500,3 +500,4 @@ export async function getPublicTestimonials(
 
   return { testimonials: parsed.data, available: true };
 }
+
