@@ -221,40 +221,37 @@ function readTotal(payload: unknown): number | null {
 // GET /api/v1/departments
 // =====================================================
 
+export type PublicDepartmentsResult = {
+  departments: PublicDepartment[];
+  available: boolean;
+};
+
 export async function getPublicDepartmentCards(
   signal?: AbortSignal,
-): Promise<PublicDepartment[]> {
+): Promise<PublicDepartmentsResult> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   if (!baseUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured");
+    return { departments: [], available: false };
   }
 
-  const response = await fetch(
-    `${baseUrl}/api/v1/departments`,
-    {
-      cache: "no-store",
-      signal,
-    },
-  );
+  const response = await fetch(`${baseUrl}/api/v1/departments`, {
+    cache: "no-store",
+    signal,
+  });
 
   if (!response.ok) {
-    throw new Error(
-      `Departments request failed with status ${response.status}`,
-    );
+    throw new Error(`Departments request failed with status ${response.status}`);
   }
 
   const payload: unknown = await response.json();
-
-  const parsed = z
-    .array(publicDepartmentSchema)
-    .safeParse(getResponseData(payload));
+  const parsed = z.array(publicDepartmentSchema).safeParse(getResponseData(payload));
 
   if (!parsed.success) {
     throw new Error("Invalid department API response");
   }
 
-  return parsed.data;
+  return { departments: parsed.data, available: true };
 }
 
 // =====================================================
@@ -427,40 +424,37 @@ export async function searchDoctors(
 // GET /api/v1/public/statistics
 // =====================================================
 
+export type PublicStatisticsResult = {
+  statistics: PublicStatistics | null;
+  available: boolean;
+};
+
 export async function getPublicStatistics(
   signal?: AbortSignal,
-): Promise<PublicStatistics> {
+): Promise<PublicStatisticsResult> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   if (!baseUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured");
+    return { statistics: null, available: false };
   }
 
-  const response = await fetch(
-    `${baseUrl}/api/v1/public/statistics`,
-    {
-      cache: "no-store",
-      signal,
-    },
-  );
+  const response = await fetch(`${baseUrl}/api/v1/public/statistics`, {
+    cache: "no-store",
+    signal,
+  });
 
   if (!response.ok) {
-    throw new Error(
-      `Statistics request failed with status ${response.status}`,
-    );
+    throw new Error(`Statistics request failed with status ${response.status}`);
   }
 
   const payload: unknown = await response.json();
-
-  const parsed = publicStatisticsSchema.safeParse(
-    getResponseData(payload),
-  );
+  const parsed = publicStatisticsSchema.safeParse(getResponseData(payload));
 
   if (!parsed.success) {
     throw new Error("Invalid homepage statistics response");
   }
 
-  return parsed.data;
+  return { statistics: parsed.data, available: true };
 }
 
 // =====================================================
@@ -468,20 +462,22 @@ export async function getPublicStatistics(
 // GET /api/v1/public/testimonials
 // =====================================================
 
+export type PublicTestimonialsResult = {
+  testimonials: PublicTestimonial[];
+  available: boolean;
+};
+
 export async function getPublicTestimonials(
   signal?: AbortSignal,
   limit = 6,
-): Promise<PublicTestimonial[]> {
+): Promise<PublicTestimonialsResult> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   if (!baseUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured");
+    return { testimonials: [], available: false };
   }
 
-  const safeLimit = Math.min(
-    12,
-    Math.max(1, Math.floor(limit)),
-  );
+  const safeLimit = Math.min(12, Math.max(1, Math.floor(limit)));
 
   const response = await fetch(
     `${baseUrl}/api/v1/public/testimonials?limit=${safeLimit}`,
@@ -492,20 +488,15 @@ export async function getPublicTestimonials(
   );
 
   if (!response.ok) {
-    throw new Error(
-      `Testimonials request failed with status ${response.status}`,
-    );
+    throw new Error(`Testimonials request failed with status ${response.status}`);
   }
 
   const payload: unknown = await response.json();
-
-  const parsed = z
-    .array(publicTestimonialSchema)
-    .safeParse(getResponseData(payload));
+  const parsed = z.array(publicTestimonialSchema).safeParse(getResponseData(payload));
 
   if (!parsed.success) {
     throw new Error("Invalid patient testimonials response");
   }
 
-  return parsed.data;
+  return { testimonials: parsed.data, available: true };
 }

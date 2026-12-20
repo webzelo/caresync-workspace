@@ -31,7 +31,7 @@ export function DepartmentCardsSection() {
       .then((result) => {
         if (controller.signal.aborted) return;
 
-        setDepartments(result);
+        setDepartments(result.departments);
         setLoadState("ready");
       })
       .catch(() => {
@@ -88,8 +88,8 @@ export function DepartmentCardsSection() {
                   aria-hidden="true"
                 />
               }
-              title="No departments available"
-              description="Medical departments will appear here when they are published by CareSync."
+              title="No departments available yet"
+              description="Medical departments will appear here once the CareSync directory is published."
             />
           )}
 

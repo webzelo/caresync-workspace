@@ -134,7 +134,7 @@ export function TestimonialsSection() {
       .then((result) => {
         if (controller.signal.aborted) return;
 
-        setTestimonials(result);
+        setTestimonials(result.testimonials);
         setLoadState("ready");
       })
       .catch(() => {

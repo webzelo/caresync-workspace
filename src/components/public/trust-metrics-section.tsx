@@ -15,6 +15,7 @@ import { SectionHeader } from "@/components/layout/section-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { LoadingState } from "@/components/feedback/loading-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { EmptyState } from "@/components/feedback/empty-state";
 
 import {
   getPublicStatistics,
@@ -83,7 +84,7 @@ export function TrustMetricsSection() {
       .then((result) => {
         if (controller.signal.aborted) return;
 
-        setStatistics(result);
+        setStatistics(result.statistics);
         setLoadState("ready");
       })
       .catch(() => {
@@ -130,6 +131,13 @@ export function TrustMetricsSection() {
               title="Statistics are temporarily unavailable"
               description="We couldn't retrieve the latest CareSync statistics. Please try again."
               onRetry={handleRetry}
+            />
+          )}
+
+          {loadState === "ready" && !statistics && (
+            <EmptyState
+              title="Platform statistics are coming soon"
+              description="CareSync activity metrics will appear here once the platform publishes them."
             />
           )}
 
