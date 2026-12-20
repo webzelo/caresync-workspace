@@ -45,7 +45,7 @@ export default function LoginPage() {
       const meBody = (await meRes.json().catch(() => null)) as { data?: { role?: string } } | null;
       const role = meBody?.data?.role;
       toast.success("Signed in");
-      if (role === "ADMIN") router.push("/admin/doctors");
+      if (role === "ADMIN") router.push("/admin/dashboard");
       else if (role === "OPERATOR") router.push("/operator/dashboard");
       else router.push("/user/dashboard");
     } finally {

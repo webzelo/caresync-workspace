@@ -4,7 +4,7 @@ Next.js App Router frontend for CareSync, a role-based telehealth and specialist
 
 ## Current Stage
 
-Stage 11 operator dashboard is implemented. The client includes public specialist browsing/booking, authentication with role-based redirects, patient dashboard (appointments, payments, receipts, profile), admin doctor verification/department management, and the full operator dashboard (schedule, patient queue, consultation progress, notes, prescriptions, documents, analytics, and feedback).
+Stage 12 admin dashboard is implemented. The client includes public specialist browsing/booking, authentication with role-based redirects, patient dashboard, operator dashboard, and a responsive admin control center with overview analytics, doctor verification, user/role management, appointment monitoring, transaction auditing, and department/clinic management.
 
 ## Key features
 
@@ -12,7 +12,7 @@ Stage 11 operator dashboard is implemented. The client includes public specialis
 - Better Auth email/password and Google OAuth login flow with JWT storage and role-based redirect.
 - Patient dashboard: overview, appointment statuses, cancellation, payment history/receipts, profile settings.
 - Operator dashboard: protected overview, schedule filters, patient queue, attendance, status transitions, consultation notes, digital prescriptions, downloadable consultation documents, earnings/statistics, and feedback.
-- Admin dashboard: doctor verification, status management, and department/clinic management.
+- Admin dashboard: responsive sidebar, aggregated overview, doctor verification/license review, suspension and reactivation, user role/status management, appointment monitoring, SSLCommerz transaction audit, and paginated department/clinic tables with confirmation dialogs.
 - Centralized API client, Sonner feedback, loading/empty/error states, and reusable status/helper utilities.
 
 ## Deployment
@@ -75,8 +75,11 @@ src/
   app/login/          Authentication flow
   components/ui/      shadcn/ui primitives
   components/dashboard/ Shared dashboard components
+  components/admin/   Reusable admin tables, filters, and dialogs
+  hooks/              Shared client data hooks
   lib/api/            Centralized API client
   lib/auth/           JWT token helpers
+  lib/admin/          Admin types, helpers, and mutation utilities
   lib/operator/       Operator types and helpers
   types/              Shared TypeScript types
   validators/         Zod validation schemas
