@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api/client";
-import { getToken, clearToken } from "@/lib/auth/token";
+import { getToken } from "@/lib/auth/token";
+import { signOut } from "@/lib/auth/session";
 
 type Department = { _id: string; name: string; slug: string };
 type Clinic = { _id: string; name: string; slug: string };
@@ -84,7 +85,10 @@ export default function OperatorProfilePage() {
         apiFetch<Clinic[]>("/api/v1/operator/meta/clinics", {}, token),
       ]);
       if (!me.success && me.message.includes("Insufficient role")) {
-        toast.error("Operator access required"); clearToken(); router.replace("/login"); return;
+        toast.error("Operator access required");
+        await signOut();
+        router.replace("/login");
+        return;
       }
       if (dep.success && Array.isArray(dep.data)) setDepartments(dep.data);
       if (cli.success && Array.isArray(cli.data)) setClinics(cli.data);
@@ -249,7 +253,7 @@ export default function OperatorProfilePage() {
 
         <div className="flex gap-3">
           <Button type="submit" disabled={saving}>{saving ? "Saving..." : exists ? "Update & resubmit for review" : "Submit for verification"}</Button>
-          <Button type="button" variant="outline" onClick={() => { clearToken(); router.push("/login"); }}>Sign out</Button>
+          <Button type="button" variant="outline" onClick={() => { void (async () => { await signOut(); toast.success("Signed out"); router.push("/login"); router.refresh(); })(); }}>Sign out</Button>
         </div>
       </form>
     </main>

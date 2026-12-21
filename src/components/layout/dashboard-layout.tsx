@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { dashboardNavItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { AuthActions } from "./auth-actions";
-import { AccountMenu, type AccountUser } from "./account-menu";
+import { AccountMenu } from "./account-menu";
 import { Logo } from "./logo";
+import type { SessionUser } from "@/lib/auth/session";
 
 type DashboardLayoutProps = {
   children: ReactNode;
-  user?: AccountUser;
+  user?: SessionUser;
   title?: string;
   description?: string;
 };

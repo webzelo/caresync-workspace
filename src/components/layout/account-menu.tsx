@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   CalendarDaysIcon,
   ChevronDownIcon,
@@ -19,37 +21,48 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  getAppointmentsPath,
+  getDashboardPath,
+  getProfilePath,
+  getRoleLabel,
+  signOut,
+  type SessionUser,
+} from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 
-export type AccountUser = {
-  name: string;
-  email?: string;
-  role: "ADMIN" | "OPERATOR" | "USER";
-  imageUrl?: string;
-};
-
-const roleLabels: Record<AccountUser["role"], string> = {
-  ADMIN: "Admin",
-  OPERATOR: "Specialist",
-  USER: "Patient",
-};
-
 function getInitials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "C"
+  );
 }
 
 type AccountMenuProps = {
-  user: AccountUser;
+  user: SessionUser;
   className?: string;
+  onNavigate?: () => void;
 };
 
-export function AccountMenu({ user, className }: AccountMenuProps) {
+export function AccountMenu({ user, className, onNavigate }: AccountMenuProps) {
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   const initials = getInitials(user.name);
+  const imageUrl = user.image ?? user.profileImageUrl ?? undefined;
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    await signOut();
+    toast.success("You have been signed out.");
+    onNavigate?.();
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <DropdownMenu>
@@ -62,19 +75,19 @@ export function AccountMenu({ user, className }: AccountMenuProps) {
         >
           <span
             aria-hidden="true"
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground ring-1 ring-border"
+            className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-xs font-semibold text-secondary-foreground ring-1 ring-border"
             style={
-              user.imageUrl
-                ? { backgroundImage: `url(${user.imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
+              imageUrl
+                ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
                 : undefined
             }
           >
-            {user.imageUrl ? null : initials}
+            {imageUrl ? null : initials}
           </span>
           <span className="hidden flex-col items-start leading-tight sm:flex">
-            <span className="text-sm font-medium">{user.name}</span>
+            <span className="max-w-36 truncate text-sm font-medium">{user.name}</span>
             <Badge variant="secondary" className="mt-0.5 h-4 px-1.5 text-[0.65rem]">
-              {roleLabels[user.role]}
+              {getRoleLabel(user.role)}
             </Badge>
           </span>
           <ChevronDownIcon className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -83,25 +96,28 @@ export function AccountMenu({ user, className }: AccountMenuProps) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="text-sm font-semibold">{user.name}</span>
-          {user.email && <span className="text-xs font-normal text-muted-foreground">{user.email}</span>}
+        <DropdownMenuLabel className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-sm font-semibold">{user.name}</span>
+            <Badge variant="secondary">{getRoleLabel(user.role)}</Badge>
+          </div>
+          <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/dashboard">
+          <Link href={getDashboardPath(user.role)} onClick={onNavigate}>
             <LayoutDashboardIcon aria-hidden="true" />
             Dashboard
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/appointments">
+          <Link href={getAppointmentsPath(user.role)} onClick={onNavigate}>
             <CalendarDaysIcon aria-hidden="true" />
             {user.role === "OPERATOR" ? "Schedule Queue" : "My Appointments"}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/profile">
+          <Link href={getProfilePath(user.role)} onClick={onNavigate}>
             <UserRoundIcon aria-hidden="true" />
             Profile Settings
           </Link>
@@ -109,12 +125,17 @@ export function AccountMenu({ user, className }: AccountMenuProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          onSelect={() => toast.success("You have been signed out.")}
+          disabled={signingOut}
+          onSelect={(event) => {
+            event.preventDefault();
+            void handleSignOut();
+          }}
         >
           <LogOutIcon aria-hidden="true" />
-          Log out
+          {signingOut ? "Signing out..." : "Logout"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
+

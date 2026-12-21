@@ -7,7 +7,8 @@ import { BarChart3, CalendarDays, LayoutDashboard, LogOut, Settings, Star, Users
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/client";
-import { clearToken, getToken } from "@/lib/auth/token";
+import { getToken } from "@/lib/auth/token";
+import { signOut } from "@/lib/auth/session";
 
 const links = [
   { href: "/operator/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -36,7 +37,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
       const me = await apiFetch<{ role?: string }>("/api/v1/me", {}, token);
       if (!active) return;
       if (!me.success) {
-        clearToken();
+        await signOut();
         router.replace("/login");
         return;
       }
@@ -44,7 +45,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
         toast.error("Doctor/operator account required.");
         router.replace(
           me.data?.role === "ADMIN"
-            ? "/admin/doctors"
+            ? "/admin/dashboard"
             : me.data?.role === "USER"
               ? "/user/dashboard"
               : "/login",
@@ -72,9 +73,12 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
             variant="outline"
             size="sm"
             onClick={() => {
-              clearToken();
-              toast.success("Signed out");
-              router.push("/login");
+              void (async () => {
+                await signOut();
+                toast.success("Signed out");
+                router.push("/login");
+                router.refresh();
+              })();
             }}
           >
             <LogOut className="mr-2 h-4 w-4" />

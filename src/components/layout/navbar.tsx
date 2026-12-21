@@ -13,16 +13,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useAuthUser } from "@/hooks/use-auth-user";
 import { AuthActions } from "./auth-actions";
-import { AccountMenu, type AccountUser } from "./account-menu";
+import { AccountMenu } from "./account-menu";
 import { Logo } from "./logo";
 
-type NavbarProps = {
-  user?: AccountUser;
-};
-
-export function Navbar({ user }: NavbarProps) {
+export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, loading } = useAuthUser();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
@@ -41,8 +39,14 @@ export function Navbar({ user }: NavbarProps) {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          {user ? <AccountMenu user={user} /> : <AuthActions />}
+        <div className="hidden min-w-45 items-center justify-end gap-2 md:flex">
+          {loading ? (
+            <div className="h-9 w-36 animate-pulse rounded-xl bg-muted" aria-label="Loading account" />
+          ) : user ? (
+            <AccountMenu user={user} />
+          ) : (
+            <AuthActions />
+          )}
         </div>
 
         <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -80,10 +84,12 @@ export function Navbar({ user }: NavbarProps) {
             </nav>
 
             <div className="border-t p-4">
-              {user ? (
-                <AccountMenu user={user} className="w-full justify-start" />
+              {loading ? (
+                <div className="h-10 w-full animate-pulse rounded-xl bg-muted" aria-label="Loading account" />
+              ) : user ? (
+                <AccountMenu user={user} className="w-full justify-start" onNavigate={() => setMobileOpen(false)} />
               ) : (
-                <AuthActions className="flex-col items-stretch [&>button]:w-full" />
+                <AuthActions className="flex-col items-stretch" onNavigate={() => setMobileOpen(false)} />
               )}
             </div>
           </DialogContent>
@@ -92,3 +98,4 @@ export function Navbar({ user }: NavbarProps) {
     </header>
   );
 }
+

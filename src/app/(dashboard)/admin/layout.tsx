@@ -18,7 +18,8 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/client";
-import { clearToken, getToken } from "@/lib/auth/token";
+import { getToken } from "@/lib/auth/token";
+import { signOut } from "@/lib/auth/session";
 
 const links = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -47,7 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       const me = await apiFetch<{ role?: string }>("/api/v1/me", {}, token);
       if (!active) return;
       if (!me.success) {
-        clearToken();
+        await signOut();
         router.replace("/login");
         return;
       }
@@ -108,7 +109,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-card/95 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="sticky top-16 z-30 flex items-center justify-between border-b bg-card/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
@@ -128,9 +129,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             variant="outline"
             size="sm"
             onClick={() => {
-              clearToken();
-              toast.success("Signed out");
-              router.push("/login");
+              void (async () => {
+                await signOut();
+                toast.success("Signed out");
+                router.push("/login");
+                router.refresh();
+              })();
             }}
           >
             <LogOut className="mr-2 h-4 w-4" />
