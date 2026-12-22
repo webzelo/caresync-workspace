@@ -13,6 +13,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import type { FeaturedDoctor } from "@/lib/api/public-data";
+import { WishlistButton } from "./wishlist-button";
 
 function getInitials(name: string) {
   return name
@@ -62,16 +63,19 @@ export function DoctorCard({ doctor }: DoctorCardProps) {
               <CardDescription className="text-sm">{doctor.specialization}</CardDescription>
             </div>
 
-            {doctor.verified ? (
-              <Badge
-                variant="secondary"
-                className="gap-1 whitespace-nowrap"
-                aria-label="Verified doctor"
-              >
-                <BadgeCheckIcon aria-hidden="true" />
-                Verified
-              </Badge>
-            ) : null}
+            <div className="flex items-center gap-1.5">
+              {doctor.verified ? (
+                <Badge
+                  variant="secondary"
+                  className="gap-1 whitespace-nowrap"
+                  aria-label="Verified doctor"
+                >
+                  <BadgeCheckIcon aria-hidden="true" />
+                  Verified
+                </Badge>
+              ) : null}
+              <WishlistButton doctorId={doctor.id} />
+            </div>
           </div>
 
         </div>

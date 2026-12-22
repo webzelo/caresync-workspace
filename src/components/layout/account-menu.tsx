@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   CalendarDaysIcon,
   ChevronDownIcon,
+  HeartIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   UserRoundIcon,
@@ -116,6 +117,14 @@ export function AccountMenu({ user, className, onNavigate }: AccountMenuProps) {
             {user.role === "OPERATOR" ? "Schedule Queue" : "My Appointments"}
           </Link>
         </DropdownMenuItem>
+        {user.role === "USER" ? (
+          <DropdownMenuItem asChild>
+            <Link href="/user/wishlist" onClick={onNavigate}>
+              <HeartIcon aria-hidden="true" />
+              Saved Specialists
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem asChild>
           <Link href={getProfilePath(user.role)} onClick={onNavigate}>
             <UserRoundIcon aria-hidden="true" />

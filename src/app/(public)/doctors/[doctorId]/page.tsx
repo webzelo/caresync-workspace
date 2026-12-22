@@ -9,6 +9,7 @@ import {
   WalletIcon,
 } from "lucide-react";
 import { DoctorBookingPanel } from "@/components/public/doctor-booking-panel";
+import { WishlistButton } from "@/components/public/wishlist-button";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageContainer } from "@/components/layout/page-container";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -100,12 +101,15 @@ export default async function DoctorDetailPage({ params }: DoctorDetailPageProps
                     </h1>
                     <p className="text-sm text-muted-foreground">{doctor.specialization}</p>
                   </div>
-                  {doctor.verified ? (
-                    <Badge variant="secondary" className="gap-1">
-                      <BadgeCheckIcon aria-hidden="true" />
-                      Verified
-                    </Badge>
-                  ) : null}
+                  <div className="flex items-center gap-1.5">
+                    {doctor.verified ? (
+                      <Badge variant="secondary" className="gap-1">
+                        <BadgeCheckIcon aria-hidden="true" />
+                        Verified
+                      </Badge>
+                    ) : null}
+                    <WishlistButton doctorId={doctor.id} showLabel size="sm" className="h-7 px-2.5 text-xs" />
+                  </div>
                 </div>
               </div>
             </CardHeader>
