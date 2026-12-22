@@ -50,7 +50,7 @@ export function HeroSection() {
                   size="lg"
                   className="w-full sm:w-auto"
                 >
-                  <Link href="#doctor-search">
+                  <Link href="/specialists">
                     Find a specialist
                     <ArrowRightIcon aria-hidden="true" />
                   </Link>

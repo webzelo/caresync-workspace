@@ -10,15 +10,43 @@ export type PublicTaxonomy = {
   cities: string[];
 };
 
+export type DoctorSort =
+  | "recommended"
+  | "fee-asc"
+  | "fee-desc"
+  | "rating-desc"
+  | "experience-desc"
+  | "name-asc";
+
 export type DoctorSearchFilters = {
   name?: string;
   department?: string;
   city?: string;
+  minFee?: number;
+  maxFee?: number;
+  sort?: DoctorSort;
+  page?: number;
+  limit?: number;
 };
 
-export type DoctorSearchResponse = {
+export type DoctorSearchMeta = {
+  page: number;
+  limit: number;
   total: number;
+  totalPages: number;
 };
+
+export const DOCTOR_SORT_OPTIONS: ReadonlyArray<{
+  value: DoctorSort;
+  label: string;
+}> = [
+  { value: "recommended", label: "Recommended" },
+  { value: "fee-asc", label: "Fee: low to high" },
+  { value: "fee-desc", label: "Fee: high to low" },
+  { value: "rating-desc", label: "Highest rated" },
+  { value: "experience-desc", label: "Most experienced" },
+  { value: "name-asc", label: "Name: A to Z" },
+];
 
 // =====================================================
 // 2. MEDICAL DEPARTMENT TYPES
@@ -46,7 +74,7 @@ const publicDepartmentSchema = z.object({
 // 3. FEATURED DOCTOR TYPES
 // =====================================================
 
-const featuredDoctorSchema = z.object({
+const doctorCardSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
   name: z.string().trim().min(1),
   specialization: z.string().trim().min(1),
@@ -55,21 +83,50 @@ const featuredDoctorSchema = z.object({
       z.array(z.string().trim().min(1)),
       z.string().trim().min(1),
     ])
-    .transform((value) =>
-      Array.isArray(value) ? value : [value],
-    ),
+    .transform((value) => (Array.isArray(value) ? value : [value])),
   experienceYears: z.number().int().nonnegative(),
+  ratingAverage: z.number().min(0).max(5).optional().default(0),
+  ratingCount: z.number().int().nonnegative().optional().default(0),
   consultationFee: z.number().nonnegative(),
   currency: z.string().trim().min(1).optional().default("BDT"),
+  location: z.string().trim().min(1).nullish(),
   imageUrl: z.string().trim().min(1).nullish(),
   profileUrl: z.string().trim().min(1).nullish(),
   verified: z.boolean().optional().default(true),
 });
 
-export type FeaturedDoctor = z.infer<typeof featuredDoctorSchema>;
+const doctorDetailSchema = doctorCardSchema.extend({
+  bio: z.string().trim().nullish(),
+  specialties: z.array(z.string().trim().min(1)).optional().default([]),
+  consultationModes: z.array(z.string().trim().min(1)).optional().default([]),
+  clinicName: z.string().trim().nullish(),
+  clinicAddress: z.string().trim().nullish(),
+});
+
+const doctorSearchMetaSchema = z.object({
+  page: z.number().int().positive().default(1),
+  limit: z.number().int().positive().default(12),
+  total: z.number().int().nonnegative().default(0),
+  totalPages: z.number().int().nonnegative().default(1),
+});
+
+export type FeaturedDoctor = z.infer<typeof doctorCardSchema>;
+export type Specialist = FeaturedDoctor;
+export type DoctorDetail = z.infer<typeof doctorDetailSchema>;
 
 export type FeaturedDoctorsResult = {
   doctors: FeaturedDoctor[];
+  available: boolean;
+};
+
+export type SpecialistSearchResult = {
+  doctors: Specialist[];
+  meta: DoctorSearchMeta | null;
+  available: boolean;
+};
+
+export type DoctorDetailResult = {
+  doctor: DoctorDetail | null;
   available: boolean;
 };
 
@@ -190,30 +247,82 @@ async function readStringArray(
   });
 }
 
-function readTotal(payload: unknown): number | null {
-  if (typeof payload === "number") {
-    return payload;
+function readParamValue(
+  value: string | string[] | undefined,
+): string | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function readParamNumber(
+  value: string | string[] | undefined,
+  minimum: number,
+  maximum?: number,
+): number | undefined {
+  const raw = readParamValue(value);
+  if (!raw) {
+    return undefined;
   }
 
-  const record = asRecord(payload);
-
-  if (!record) {
-    return null;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < minimum) {
+    return undefined;
   }
 
-  if (typeof record.total === "number") {
-    return record.total;
+  return maximum === undefined ? parsed : Math.min(parsed, maximum);
+}
+
+export function parseDoctorSearchFilters(
+  params: Record<string, string | string[] | undefined>,
+): DoctorSearchFilters {
+  const sort = readParamValue(params.sort);
+  const isSupportedSort = DOCTOR_SORT_OPTIONS.some(
+    (option) => option.value === sort,
+  );
+  const minFee = readParamNumber(params.minFee, 0);
+  const maxFee = readParamNumber(params.maxFee, 0);
+
+  return {
+    name: readParamValue(params.name),
+    department: readParamValue(params.department),
+    city: readParamValue(params.city),
+    minFee,
+    maxFee: maxFee !== undefined && minFee !== undefined && maxFee < minFee
+      ? undefined
+      : maxFee,
+    sort: isSupportedSort ? (sort as DoctorSort) : undefined,
+    page: readParamNumber(params.page, 1) ?? 1,
+    limit: readParamNumber(params.limit, 1, 50) ?? 9,
+  };
+}
+
+export function buildDoctorSearchQuery(filters: DoctorSearchFilters): string {
+  const params = new URLSearchParams();
+
+  const setText = (key: string, value: string | undefined) => {
+    if (value?.trim()) {
+      params.set(key, value.trim());
+    }
+  };
+  const setNumber = (key: string, value: number | undefined) => {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      params.set(key, String(value));
+    }
+  };
+
+  setText("name", filters.name);
+  setText("department", filters.department);
+  setText("city", filters.city);
+  setNumber("minFee", filters.minFee);
+  setNumber("maxFee", filters.maxFee);
+  if (filters.sort) {
+    params.set("sort", filters.sort);
   }
+  setNumber("page", filters.page);
+  setNumber("limit", filters.limit);
 
-  const meta = asRecord(record.meta);
-
-  if (meta && typeof meta.total === "number") {
-    return meta.total;
-  }
-
-  const data = getResponseData(payload);
-
-  return Array.isArray(data) ? data.length : null;
+  return params.toString();
 }
 
 // =====================================================
@@ -358,7 +467,7 @@ export async function getFeaturedDoctors(
   const payload: unknown = await response.json();
 
   const parsed = z
-    .array(featuredDoctorSchema)
+    .array(doctorCardSchema)
     .safeParse(getResponseData(payload));
 
   return {
@@ -372,51 +481,79 @@ export async function getFeaturedDoctors(
 // GET /api/v1/doctors/search
 // =====================================================
 
-export async function searchDoctors(
+export async function searchSpecialists(
   filters: DoctorSearchFilters,
   signal?: AbortSignal,
-): Promise<DoctorSearchResponse | null> {
+): Promise<SpecialistSearchResult> {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
   if (!baseUrl) {
-    return null;
+    return { doctors: [], meta: null, available: false };
   }
 
-  const params = new URLSearchParams();
+  const query = buildDoctorSearchQuery(filters);
+  const response = await fetch(
+    `${baseUrl}/api/v1/doctors/search${query ? `?${query}` : ""}`,
+    {
+      cache: "no-store",
+      signal,
+    },
+  );
 
-  if (filters.name) {
-    params.set("name", filters.name);
+  if (!response.ok) {
+    throw new Error(`Doctor search failed with status ${response.status}`);
   }
 
-  if (filters.department) {
-    params.set("department", filters.department);
+  const payload: unknown = await response.json();
+  const doctors = z
+    .array(doctorCardSchema)
+    .safeParse(getResponseData(payload));
+  const meta = doctorSearchMetaSchema.safeParse(asRecord(payload)?.meta);
+
+  if (!doctors.success) {
+    throw new Error("Invalid doctor search response");
   }
 
-  if (filters.city) {
-    params.set("city", filters.city);
+  return {
+    doctors: doctors.data,
+    meta: meta.success ? meta.data : null,
+    available: true,
+  };
+}
+
+export async function getDoctorById(
+  doctorId: string,
+  signal?: AbortSignal,
+): Promise<DoctorDetailResult> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!baseUrl) {
+    return { doctor: null, available: false };
   }
 
-  const query = params.toString();
+  const response = await fetch(
+    `${baseUrl}/api/v1/doctors/${encodeURIComponent(doctorId)}`,
+    {
+      cache: "no-store",
+      signal,
+    },
+  );
 
-  try {
-    const response = await fetch(
-      `${baseUrl}/api/v1/doctors/search${query ? `?${query}` : ""}`,
-      {
-        cache: "no-store",
-        signal,
-      },
-    );
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const total = readTotal(await response.json());
-
-    return total === null ? null : { total };
-  } catch {
-    return null;
+  if (response.status === 400 || response.status === 404) {
+    return { doctor: null, available: true };
   }
+  if (!response.ok) {
+    throw new Error(`Doctor detail request failed with status ${response.status}`);
+  }
+
+  const payload: unknown = await response.json();
+  const parsed = doctorDetailSchema.safeParse(getResponseData(payload));
+
+  if (!parsed.success) {
+    throw new Error("Invalid doctor detail response");
+  }
+
+  return { doctor: parsed.data, available: true };
 }
 
 // =====================================================

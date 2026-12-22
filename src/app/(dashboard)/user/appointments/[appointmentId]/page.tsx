@@ -104,7 +104,7 @@ export default function AppointmentDetailPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <CardTitle>{item.appointmentRef}</CardTitle>
-                <CardDescription>{item.date} · {item.startTime}–{item.endTime} · {item.mode.replaceAll("_"," ")}</CardDescription>
+                <CardDescription>{item.date} Â· {item.startTime}â€“{item.endTime} Â· {item.mode.replaceAll("_"," ")}</CardDescription>
               </div>
               <StatusBadge status={item.status} />
             </div>

@@ -88,7 +88,10 @@ export function DepartmentCard({ department }: DepartmentCardProps) {
           variant="ghost"
           className="w-full justify-between px-0 text-primary hover:bg-primary/5"
         >
-          <Link href="/#doctor-search" aria-label={`View ${department.name} specialists`}>
+          <Link
+            href={`/specialists?department=${encodeURIComponent(department.slug || department.name)}`}
+            aria-label={`View ${department.name} specialists`}
+          >
             View specialists
             <ArrowUpRightIcon
               className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

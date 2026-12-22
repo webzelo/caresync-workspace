@@ -5,7 +5,7 @@ export type NavItem = {
 
 export const publicNavItems: NavItem[] = [
   { label: "Home", href: "/#top" },
-  { label: "Find Specialists", href: "/#doctor-search" },
+  { label: "Find Specialists", href: "/specialists" },
   { label: "Clinics & Departments", href: "/#departments" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "AI Health Assistant", href: "/#ai-assistant" },

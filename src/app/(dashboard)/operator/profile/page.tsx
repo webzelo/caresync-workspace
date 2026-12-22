@@ -140,6 +140,10 @@ export default function OperatorProfilePage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const token = getToken(); if (!token) { router.replace("/login"); return; }
+    if (!profile.consultationModes?.length) {
+      toast.error("Select at least one consultation mode (Online or In-person).");
+      return;
+    }
     setSaving(true);
     try {
       const payload = {

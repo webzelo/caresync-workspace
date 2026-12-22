@@ -65,14 +65,14 @@ export default function PaymentDetailPage() {
         <Card>
           <CardHeader>
             <CardTitle>{item.transactionId}</CardTitle>
-            <CardDescription>{item.gateway} · {item.currency} {item.amount}</CardDescription>
+            <CardDescription>{item.gateway} Â· {item.currency} {item.amount}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border p-3"><p className="text-muted-foreground">Status</p><p className="mt-1 font-medium">{item.status}</p></div>
               <div className="rounded-lg border p-3"><p className="text-muted-foreground">Appointment</p><p className="mt-1 font-medium break-all">{item.appointmentId}</p></div>
-              <div className="rounded-lg border p-3"><p className="text-muted-foreground">Created</p><p className="mt-1 font-medium">{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</p></div>
-              <div className="rounded-lg border p-3"><p className="text-muted-foreground">Paid at</p><p className="mt-1 font-medium">{item.paidAt ? new Date(item.paidAt).toLocaleString() : "—"}</p></div>
+              <div className="rounded-lg border p-3"><p className="text-muted-foreground">Created</p><p className="mt-1 font-medium">{item.createdAt ? new Date(item.createdAt).toLocaleString() : "â€”"}</p></div>
+              <div className="rounded-lg border p-3"><p className="text-muted-foreground">Paid at</p><p className="mt-1 font-medium">{item.paidAt ? new Date(item.paidAt).toLocaleString() : "â€”"}</p></div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={refreshStatus} disabled={refreshing}>{refreshing ? "Refreshing..." : "Refresh status"}</Button>

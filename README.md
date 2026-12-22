@@ -8,7 +8,7 @@ Stage 12 admin dashboard is implemented. The client includes public specialist b
 
 ## Key features
 
-- Public landing, specialist search, doctor detail/slot booking, and department/clinic browsing.
+- Public landing with 15 featured specialists, a `/specialists` directory with URL-backed filters/sorting/pagination, doctor detail pages with slot booking, and department/clinic browsing.
 - Better Auth email/password and Google OAuth login flow with JWT storage and role-based redirect.
 - Patient dashboard: overview, appointment statuses, cancellation, payment history/receipts, profile settings.
 - Operator dashboard: protected overview, schedule filters, patient queue, attendance, status transitions, consultation notes, digital prescriptions, downloadable consultation documents, earnings/statistics, and feedback.

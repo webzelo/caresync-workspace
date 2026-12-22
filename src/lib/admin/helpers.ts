@@ -10,9 +10,13 @@ export function formatDate(value?: string | null): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
 }
 
-export function label(value: string): string {
+
+export function label(value?: string | null): string {
+  if (value == null) return "-";
+
   return value.replaceAll("_", " ");
 }
+
 
 export function nameOf(value: NamedRef | undefined): string {
   if (!value) return "-";
