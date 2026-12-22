@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { StatusBadge } from "@/components/feedback/status-badge";
+import { DownloadInvoiceButton } from "@/components/patient/download-invoice-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api/client";
@@ -17,11 +19,6 @@ const tabs: Array<{ key: string; label: string; statuses: string[] }> = [
   { key: "cancelled", label: "Cancelled", statuses: ["CANCELLED"] },
   { key: "all", label: "All", statuses: [] },
 ];
-
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string,string> = { PENDING_PAYMENT:"bg-amber-100 text-amber-800", CONFIRMED:"bg-blue-100 text-blue-800", IN_PROGRESS:"bg-violet-100 text-violet-800", COMPLETED:"bg-emerald-100 text-emerald-800", CANCELLED:"bg-rose-100 text-rose-800" };
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${styles[status] ?? "bg-muted text-foreground"}`}>{status.replaceAll("_"," ")}</span>;
-}
 
 export default function MyAppointmentsPage() {
   const router = useRouter();
@@ -84,8 +81,9 @@ export default function MyAppointmentsPage() {
                   <span className="text-xs text-muted-foreground">Payment: {a.paymentStatus}</span>
                 </div>
               </CardHeader>
-              <CardContent className="flex gap-2">
+              <CardContent className="flex flex-wrap gap-2">
                 <Button asChild size="sm" variant="outline"><Link href={`/user/appointments/${a._id}`}>View details</Link></Button>
+                {a.paymentStatus === "PAID" ? <DownloadInvoiceButton appointmentId={a._id} /> : null}
                 {a.status === "PENDING_PAYMENT" ? <Button size="sm" variant="ghost" onClick={() => void cancel(a._id)}>Cancel</Button> : null}
               </CardContent>
             </Card>

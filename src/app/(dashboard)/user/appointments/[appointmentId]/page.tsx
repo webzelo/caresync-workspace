@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { StatusBadge } from "@/components/feedback/status-badge";
+import { DownloadInvoiceButton } from "@/components/patient/download-invoice-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api/client";
@@ -11,17 +13,6 @@ import { getToken } from "@/lib/auth/token";
 import type { InitiatePaymentResponse } from "@/lib/payments/types";
 
 type Appointment = { _id:string; appointmentRef:string; date:string; startTime:string; endTime:string; mode:string; status:string; paymentStatus:string; consultationFee:number; symptoms?:string; medicalHistoryNote?:string; cancelReason?:string; doctorId?:string; slotId?:string };
-
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string,string> = {
-    PENDING_PAYMENT: "bg-amber-100 text-amber-800",
-    CONFIRMED: "bg-blue-100 text-blue-800",
-    IN_PROGRESS: "bg-violet-100 text-violet-800",
-    COMPLETED: "bg-emerald-100 text-emerald-800",
-    CANCELLED: "bg-rose-100 text-rose-800",
-  };
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${styles[status] ?? "bg-muted text-foreground"}`}>{status.replaceAll("_"," ")}</span>;
-}
 
 export default function AppointmentDetailPage() {
   const { appointmentId } = useParams<{ appointmentId: string }>();
@@ -128,6 +119,7 @@ export default function AppointmentDetailPage() {
             <div className="flex flex-wrap gap-2">
               {canPay ? <Button onClick={payNow} disabled={paying}>{paying ? "Starting payment..." : "Pay with SSLCommerz"}</Button> : null}
               {item.status === "PENDING_PAYMENT" ? <Button variant="outline" onClick={cancel} disabled={busy}>{busy ? "Cancelling..." : "Cancel appointment"}</Button> : null}
+              {item.paymentStatus === "PAID" ? <DownloadInvoiceButton appointmentId={item._id} /> : null}
               <Button asChild variant="outline"><Link href="/user/payments">Payment history</Link></Button>
             </div>
           </CardContent>

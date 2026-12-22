@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { DownloadInvoiceButton } from "@/components/patient/download-invoice-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch, API_BASE } from "@/lib/api/client";
@@ -62,8 +63,9 @@ export default function PaymentsPage() {
                 </div>
                 <div className="text-sm font-medium">{p.amount} {p.currency}</div>
               </CardHeader>
-              <CardContent className="flex gap-2">
+              <CardContent className="flex flex-wrap gap-2">
                 <Button asChild size="sm" variant="outline"><Link href={`/user/payments/${p._id}`}>Details</Link></Button>
+                {p.status === "PAID" ? <DownloadInvoiceButton appointmentId={p.appointmentId} /> : null}
                 <Button size="sm" variant="ghost" onClick={() => void downloadReceipt(p._id, p.transactionId)}>Download receipt</Button>
               </CardContent>
             </Card>
