@@ -6,6 +6,7 @@ export type ApiResult<T> = {
   data?: T;
   error?: unknown;
   meta?: { page?: number; limit?: number; total?: number; totalPages?: number };
+  status?: number;
 };
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}, token?: string | null): Promise<ApiResult<T>> {
@@ -16,10 +17,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, token?: 
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers, cache: "no-store" });
   const json = (await res.json().catch(() => null)) as ApiResult<T> | null;
   if (!json) {
-    return { success: false, message: `Request failed (${res.status})` };
+    return { success: false, message: `Request failed (${res.status})`, status: res.status };
   }
   if (!res.ok || json.success === false) {
-    return { ...json, success: false, message: json.message || `Request failed (${res.status})` };
+    return { ...json, success: false, message: json.message || `Request failed (${res.status})`, status: res.status };
   }
-  return json;
+  return { ...json, status: res.status };
 }

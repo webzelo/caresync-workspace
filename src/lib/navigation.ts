@@ -8,7 +8,7 @@ export const publicNavItems: NavItem[] = [
   { label: "Find Specialists", href: "/specialists" },
   { label: "Clinics & Departments", href: "/#departments" },
   { label: "How It Works", href: "/#how-it-works" },
-  { label: "AI Health Assistant", href: "/#ai-assistant" },
+  { label: "AI Health Assistant", href: "/ai-health-assistant" },
 ];
 
 export const dashboardNavItems: NavItem[] = [
@@ -19,3 +19,4 @@ export const dashboardNavItems: NavItem[] = [
   { label: "Transactions", href: "/admin/transactions" },
   { label: "Profile Settings", href: "/profile" },
 ];
+
