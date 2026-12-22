@@ -17,6 +17,7 @@ import { useAuthUser } from "@/hooks/use-auth-user";
 import { AuthActions } from "./auth-actions";
 import { AccountMenu } from "./account-menu";
 import { Logo } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -40,6 +41,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden min-w-45 items-center justify-end gap-2 md:flex">
+          <ThemeToggle />
           {loading ? (
             <div className="h-9 w-36 animate-pulse rounded-xl bg-muted" aria-label="Loading account" />
           ) : user ? (
@@ -84,6 +86,10 @@ export function Navbar() {
             </nav>
 
             <div className="border-t p-4">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <span className="text-sm font-medium text-muted-foreground">Appearance</span>
+                <ThemeToggle />
+              </div>
               {loading ? (
                 <div className="h-10 w-full animate-pulse rounded-xl bg-muted" aria-label="Loading account" />
               ) : user ? (

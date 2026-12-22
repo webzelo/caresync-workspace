@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -10,9 +11,11 @@ import {
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 function Toaster({ ...props }: ToasterProps) {
+  const { resolvedTheme } = useTheme();
+
   return (
     <Sonner
-      theme="system"
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
       className="toaster group"
       position="top-right"
       closeButton

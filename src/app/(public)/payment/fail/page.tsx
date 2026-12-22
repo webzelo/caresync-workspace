@@ -16,7 +16,7 @@ export default function PaymentFailPage() {
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
       <Card className="shadow-card">
         <CardHeader>
-          <div className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+          <div className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
             <XCircleIcon className="size-6" />
           </div>
           <CardTitle>Payment failed</CardTitle>

@@ -15,7 +15,7 @@ export default function PaymentCancelPage() {
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
       <Card className="shadow-card">
         <CardHeader>
-          <div className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+          <div className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
             <BanIcon className="size-6" />
           </div>
           <CardTitle>Payment cancelled</CardTitle>

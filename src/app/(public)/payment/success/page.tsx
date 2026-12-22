@@ -42,7 +42,7 @@ export default function PaymentSuccessPage() {
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
       <Card className="shadow-card">
         <CardHeader>
-          <div className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <div className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
             {state.loading ? <Loader2Icon className="size-6 animate-spin" /> : <CheckCircle2Icon className="size-6" />}
           </div>
           <CardTitle>Payment {paid ? "confirmed" : "received"}</CardTitle>
