@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
@@ -159,14 +159,14 @@ export function DoctorFilterForm({
     >
       <SearchField
         id={`${idPrefix}-name`}
-        label="Doctor name"
+        label="Doctor or condition"
         icon={<UserRoundSearchIcon aria-hidden="true" className="size-3.5" />}
       >
         <Input
           id={`${idPrefix}-name`}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="e.g. Dr. Rahman"
+          placeholder="Name, specialty, or condition"
           autoComplete="name"
           className="h-11"
         />
@@ -302,3 +302,4 @@ export function DoctorFilterForm({
 export function DoctorSearchForm() {
   return <DoctorFilterForm idPrefix="home-doctor-search" />;
 }
+

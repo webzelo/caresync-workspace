@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { ArrowRightIcon, BadgeCheckIcon, BriefcaseMedicalIcon, WalletIcon } from "lucide-react";
@@ -82,7 +82,7 @@ export function DoctorCard({ doctor }: DoctorCardProps) {
       </CardHeader>
 
       <CardContent className="flex flex-1 flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{doctor.qualifications.join(" • ")}</p>
+        <p className="text-sm text-muted-foreground">{doctor.qualifications.join(" | ")}</p>
 
         <div className="grid gap-3 text-sm sm:grid-cols-2">
           <div className="flex items-center gap-2 rounded-lg border bg-background/70 px-3 py-2">
@@ -116,5 +116,7 @@ export function DoctorCard({ doctor }: DoctorCardProps) {
     </Card>
   );
 }
+
+
 
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ const STATUSES = ["", "PENDING", "APPROVED", "REJECTED", "SUSPENDED"];
 type DialogState =
   | { kind: "verify"; doctor: AdminDoctor; decision: "APPROVE" | "REJECT" }
   | { kind: "suspend"; doctor: AdminDoctor }
+  | { kind: "badge"; doctor: AdminDoctor }
   | { kind: "create" }
   | null;
 
@@ -151,6 +152,19 @@ export default function AdminDoctorsPage() {
         },
         dialog.decision === "APPROVE" ? "Doctor approved" : "Doctor rejected",
       );
+    } else if (dialog.kind === "badge") {
+      await adminMutation(
+        `/api/v1/admin/doctors/${dialog.doctor._id}/verify`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            action: "APPROVE",
+            verificationNote: note || undefined,
+            isVerifiedBadge: !dialog.doctor.isVerifiedBadge,
+          }),
+        },
+        dialog.doctor.isVerifiedBadge ? "Verification badge removed" : "Verification badge enabled",
+      );
     } else {
       await adminMutation(
         `/api/v1/admin/doctors/${dialog.doctor._id}/status`,
@@ -192,6 +206,15 @@ export default function AdminDoctorsPage() {
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => openDialog({ kind: "verify", doctor, decision: "APPROVE" })}>Approve</Button>
         <Button size="sm" variant="outline" onClick={() => openDialog({ kind: "verify", doctor, decision: "REJECT" })}>Reject</Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => openDialog({ kind: "badge", doctor })}
+          disabled={doctor.verificationStatus !== "APPROVED"}
+          title={doctor.verificationStatus !== "APPROVED" ? "Approve the doctor before managing the badge" : undefined}
+        >
+          {doctor.isVerifiedBadge ? "Remove badge" : "Give badge"}
+        </Button>
         <Button
           size="sm"
           variant={doctor.isActive ? "destructive" : "default"}
@@ -289,6 +312,20 @@ export default function AdminDoctorsPage() {
       />
 
       <ConfirmDialog
+        open={dialog?.kind === "badge"}
+        onOpenChange={(open) => { if (!open) setDialog(null); }}
+        title={dialog?.kind === "badge" && dialog.doctor.isVerifiedBadge ? "Remove verification badge" : "Enable verification badge"}
+        description={`This controls the public verified badge for ${dialog?.kind === "badge" ? dialog.doctor.name : "this doctor"}. The account must remain approved.`}
+        confirmLabel={dialog?.kind === "badge" && dialog.doctor.isVerifiedBadge ? "Remove badge" : "Enable badge"}
+        destructive={dialog?.kind === "badge" ? dialog.doctor.isVerifiedBadge : false}
+        loading={busy}
+        noteValue={note}
+        notePlaceholder="Note (optional)"
+        onNoteChange={setNote}
+        onConfirm={() => void confirm()}
+      />
+
+      <ConfirmDialog
         open={dialog?.kind === "suspend"}
         onOpenChange={(open) => { if (!open) setDialog(null); }}
         title={(dialog?.kind === "suspend" && dialog.doctor.isActive) ? "Suspend doctor" : "Reactivate doctor"}
@@ -347,5 +384,10 @@ export default function AdminDoctorsPage() {
     </div>
   );
 }
+
+
+
+
+
 
 

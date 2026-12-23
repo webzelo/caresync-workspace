@@ -1,4 +1,4 @@
-export type NavItem = {
+﻿export type NavItem = {
   label: string;
   href: string;
 };
@@ -13,12 +13,5 @@ export const publicNavItems: NavItem[] = [
   { label: "Contact", href: "/contact" },
 ];
 
-export const dashboardNavItems: NavItem[] = [
-  { label: "Overview", href: "/dashboard" },
-  { label: "My Appointments", href: "/appointments" },
-  { label: "Schedule Queue", href: "/operator/queue" },
-  { label: "Verification", href: "/admin/verification" },
-  { label: "Transactions", href: "/admin/transactions" },
-  { label: "Profile Settings", href: "/profile" },
-];
+
 
