@@ -170,10 +170,7 @@ export default function LoginPage() {
               Create an account
             </Link>
           </p>
-          <p className="text-xs text-muted-foreground">
-            Demo admin: <span className="font-medium text-foreground">admin@caresync.com</span> /{" "}
-            <span className="font-medium text-foreground">Admin@1234</span>
-          </p>
+          
         </CardContent>
       </Card>
     </div>
