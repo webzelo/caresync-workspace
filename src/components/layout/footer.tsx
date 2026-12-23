@@ -45,6 +45,7 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+
             </ul>
           </div>
 

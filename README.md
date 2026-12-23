@@ -2,37 +2,41 @@
 
 Next.js App Router frontend for CareSync, a role-based telehealth and specialist care booking platform.
 
-## Current Stage
+## Summary
 
-Stage 12 admin dashboard is implemented. The client includes public specialist browsing/booking, authentication with role-based redirects, patient dashboard, operator dashboard, and a responsive admin control center with overview analytics, doctor verification, user/role management, appointment monitoring, transaction auditing, and department/clinic management.
+CareSync connects patients with verified specialists for guided booking, secure payments, and coordinated follow-up care. The client includes public discovery, AI-assisted triage, role-based dashboards (Patient/Operator/Admin), booking/payment flows, wishlist, and downloadable paid-invoice PDFs.
+
+## Live deployment
+
+- Live site URL: **set after deployment** (add the Vercel URL here before submission)
+
+## Demo credentials
+
+- Admin: `admin@caresync.com` / `Admin@1234` (demo environment; created via server `npm run db:bootstrap-admin`)
+- Operator (seeded demo): `ayesha.rahman@caresync.example` / `Password1!`
+- Patient: register at `/register` (or use a demo patient you create, e.g. `patient.demo@caresync.example` / `Password1!`)
+
+> Use demo credentials only in the assignment/demo environment.
 
 ## Key features
 
-- Public landing with 15 featured specialists, a `/specialists` directory with URL-backed filters/sorting/pagination, doctor detail pages with slot booking, and department/clinic browsing.
-- Better Auth email/password and Google OAuth login flow with JWT storage and role-based redirect.
-- Patient dashboard: overview, appointment statuses, cancellation, payment history/receipts, profile settings.
-- Operator dashboard: protected overview, schedule filters, patient queue, attendance, status transitions, consultation notes, digital prescriptions, downloadable consultation documents, earnings/statistics, and feedback.
-- Admin dashboard: responsive sidebar, aggregated overview, doctor verification/license review, suspension and reactivation, user role/status management, appointment monitoring, SSLCommerz transaction audit, and paginated department/clinic tables with confirmation dialogs.
-- Centralized API client, Sonner feedback, loading/empty/error states, and reusable status/helper utilities.
+- Public pages: animated hero with specialist search, 15 featured specialists, department browsing, 4-step workflow, trust metrics, patient testimonials, AI Health Assistant CTA.
+- Dedicated pages: `/specialists` (server-side filters/sort/pagination), doctor detail with real slot booking, `/about`, `/contact` (support ticket form, hotlines, emergency helpline, interactive map), `/ai-health-assistant`.
+- Auth: Better Auth email/password + Google OAuth, role-based redirect, session persistence, safe logout toast.
+- Patient dashboard: appointments with status badges, cancel pending appointments, payment history/receipts, PDF invoice download (paid/verified only), wishlist, profile settings with bio + ImgBB avatar upload.
+- Operator dashboard: profile/credentials, schedule/slot management (collision-safe), patient queue, attendance/status transitions, consultation notes, digital prescriptions, downloadable consultation document, earnings/analytics.
+- Admin dashboard: doctor verification/license review/badge/suspend/reactivate/role management, overview analytics, transaction audit, department/clinic management, support-ticket visibility via API.
+- UX: responsive Tailwind/shadcn UI, Framer Motion reveals, Sonner toasts, loading/empty/error states, dark/light theme toggle (persistent).
 
-## Deployment
+## Tech stack
 
-Live deployment URL: not configured in this workspace yet. Add the Vercel URL here before assignment submission.
+- Next.js 16 (App Router) + React 19
+- TypeScript (strict)
+- Tailwind CSS v4 + shadcn/ui + Radix UI
+- Framer Motion, Lucide React, Sonner, next-themes
+- Zod (input validation)
 
-## Demo accounts
-
-- Admin: `admin@caresync.com` / `Admin@1234` (assignment/demo environment only).
-- Operator and patient accounts are created through `/register` with the appropriate role. Add deployed demo credentials here before submission.
-
-## Stack
-
-- Next.js 16 (App Router)
-- TypeScript strict mode
-- Tailwind CSS v4
-- ESLint
-- Zod environment validation
-
-## Getting Started
+## Local setup
 
 ```bash
 npm install
@@ -42,20 +46,9 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-The app expects the API at `NEXT_PUBLIC_API_URL`; the default is `http://localhost:4000`.
+The app expects the CareSync API at `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`).
 
-## Scripts
-
-| Script | Purpose |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm start` | Run the production build |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript checks |
-| `npm run check` | Run typecheck and lint together |
-
-## Environment
+## Environment variables
 
 Copy `.env.example` to `.env.local`:
 
@@ -64,23 +57,29 @@ NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Never commit `.env.local` or files containing secrets.
+Never commit `.env.local` or secrets.
 
-## Source Structure
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Production build |
+| `npm start` | Run production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript checks |
+| `npm run check` | Typecheck + lint |
+
+## Source structure
 
 ```text
 src/
-  app/(public)/       Landing and public pages
-  app/(dashboard)/    Role-specific protected dashboards
-  app/login/          Authentication flow
-  components/ui/      shadcn/ui primitives
-  components/dashboard/ Shared dashboard components
-  components/admin/   Reusable admin tables, filters, and dialogs
-  hooks/              Shared client data hooks
-  lib/api/            Centralized API client
-  lib/auth/           JWT token helpers
-  lib/admin/          Admin types, helpers, and mutation utilities
-  lib/operator/       Operator types and helpers
-  types/              Shared TypeScript types
-  validators/         Zod validation schemas
+  app/(public)/         Public pages (home, specialists, about, contact, AI assistant, payments)
+  app/(dashboard)/      Role-protected dashboards (user/operator/admin)
+  app/login, register   Auth flows
+  components/           UI, layout, public/dashboard components
+  hooks/                Shared client hooks
+  lib/api/              Centralized API client
+  lib/auth/             Token/session helpers
+  validators/           Zod schemas
 ```

@@ -1,4 +1,4 @@
-﻿const TOKEN_KEY = "caresync_jwt";
+const TOKEN_KEY = "caresync_jwt";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;

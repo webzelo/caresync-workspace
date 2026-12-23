@@ -1,4 +1,4 @@
-﻿export type InitiatePaymentResponse = {
+export type InitiatePaymentResponse = {
   alreadyPaid: boolean;
   appointmentId: string;
   payment?: { _id?: string; transactionId?: string; status?: string } | null;

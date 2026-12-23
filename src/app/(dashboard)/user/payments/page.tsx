@@ -59,7 +59,7 @@ export default function PaymentsPage() {
               <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
                 <div>
                   <CardTitle className="text-base"><Link className="hover:underline" href={`/user/payments/${p._id}`}>{p.transactionId}</Link></CardTitle>
-                  <CardDescription>{p.gateway} � {p.status} � {p.createdAt ? new Date(p.createdAt).toLocaleString() : ""}</CardDescription>
+                  <CardDescription>{p.gateway} · {p.status} · {p.createdAt ? new Date(p.createdAt).toLocaleString() : ""}</CardDescription>
                 </div>
                 <div className="text-sm font-medium">{p.amount} {p.currency}</div>
               </CardHeader>

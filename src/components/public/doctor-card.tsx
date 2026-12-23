@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { ArrowRightIcon, BadgeCheckIcon, BriefcaseMedicalIcon, WalletIcon } from "lucide-react";

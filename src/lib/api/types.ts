@@ -1,4 +1,4 @@
-﻿export type PublicDoctor = {
+export type PublicDoctor = {
   id: string;
   name: string;
   specialization: string;

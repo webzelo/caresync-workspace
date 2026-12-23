@@ -103,8 +103,8 @@ export default function OperatorSlotsPage() {
           {loading ? <p>Loading...</p> : slots.length === 0 ? <p className="text-sm text-muted-foreground">No slots yet.</p> : slots.map((s) => (
             <div key={s._id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm">
               <div>
-                <div className="font-medium">{s.date} � {s.startTime}-{s.endTime}</div>
-                <div className="text-muted-foreground">{s.mode} � BDT {s.consultationFee} � <span className="font-medium text-foreground">{s.status}</span></div>
+                <div className="font-medium">{s.date} · {s.startTime}-{s.endTime}</div>
+                <div className="text-muted-foreground">{s.mode} · BDT {s.consultationFee} · <span className="font-medium text-foreground">{s.status}</span></div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {editingId === s._id ? (

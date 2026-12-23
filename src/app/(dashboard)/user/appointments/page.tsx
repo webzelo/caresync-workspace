@@ -74,7 +74,7 @@ export default function MyAppointmentsPage() {
               <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
                 <div>
                   <CardTitle className="text-base"><Link className="hover:underline" href={`/user/appointments/${a._id}`}>{a.appointmentRef}</Link></CardTitle>
-                  <CardDescription>{a.date} � {a.startTime}-{a.endTime} � {a.mode} � BDT {a.consultationFee}</CardDescription>
+                  <CardDescription>{a.date} · {a.startTime}-{a.endTime} · {a.mode} · BDT {a.consultationFee}</CardDescription>
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <StatusBadge status={a.status} />
