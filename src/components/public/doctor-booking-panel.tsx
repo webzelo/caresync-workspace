@@ -291,7 +291,7 @@ export function DoctorBookingPanel({ doctorId, doctorName }: { doctorId: string;
           <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
           <p>
             You will be redirected to SSLCommerz sandbox. The booking is only marked paid after server-side verification.{" "}
-            <Link href="/how-it-works" className="text-primary underline-offset-4 hover:underline">How booking works</Link>
+            <Link href="/#how-it-works" className="text-primary underline-offset-4 hover:underline">How booking works</Link>
           </p>
         </div>
       </CardContent>

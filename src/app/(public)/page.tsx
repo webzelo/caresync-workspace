@@ -1,10 +1,4 @@
-import {
-  CalendarDaysIcon,
-  CreditCardIcon,
-  SearchIcon,
-  SparklesIcon,
-  VideoIcon,
-} from "lucide-react";
+import { SparklesIcon } from "lucide-react";
 import { AssistantCta } from "@/components/public/assistant-cta";
 import { DepartmentCardsSection } from "@/components/public/department-cards-section";
 import { DoctorSearchSection } from "@/components/public/doctor-search-section";
@@ -12,41 +6,10 @@ import { FeaturedDoctorsSection } from "@/components/public/featured-doctors-sec
 import { HeroSection } from "@/components/public/hero-section";
 import { Reveal } from "@/components/motion/reveal";
 import { PageContainer } from "@/components/layout/page-container";
-import { SectionHeader } from "@/components/layout/section-header";
-import { Button } from "@/components/ui/button";
 import { TrustMetricsSection } from "@/components/public/trust-metrics-section";
 import { TestimonialsSection } from "@/components/public/testimonials-section";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-const workflowSteps = [
-  {
-    title: "Find Doctor",
-    description: "Search verified specialists by specialty, fee, and location.",
-    icon: SearchIcon,
-  },
-  {
-    title: "Pick Slot",
-    description: "Choose a consultation time that fits your schedule.",
-    icon: CalendarDaysIcon,
-  },
-  {
-    title: "Instant Payment",
-    description: "Complete secure checkout through the sandbox payment gateway.",
-    icon: CreditCardIcon,
-  },
-  {
-    title: "Get Consultation",
-    description: "Join online or visit the clinic, then track your care notes.",
-    icon: VideoIcon,
-  },
-];
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function Home() {
   return (
@@ -57,43 +20,6 @@ export default function Home() {
       <FeaturedDoctorsSection />
 
       <DepartmentCardsSection />
-
-      <section
-        id="how-it-works"
-        aria-labelledby="how-it-works-heading"
-        className="py-[var(--section-space)]"
-      >
-        <PageContainer>
-          <Reveal>
-            <SectionHeader
-              id="how-it-works-heading"
-              eyebrow="How CareSync works"
-              eyebrowVariant="outline"
-              title="Four steps from search to consultation"
-            />
-          </Reveal>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {workflowSteps.map(({ title, description, icon: Icon }, index) => (
-              <Reveal key={title} delay={index * 0.06} className="h-full">
-                <Card className="h-full shadow-card">
-                  <CardHeader>
-                    <span className="text-xs font-semibold tracking-wide text-primary uppercase">
-                      Step {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="mt-2 grid size-10 place-items-center rounded-xl bg-secondary text-secondary-foreground">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <CardTitle className="mt-2">{title}</CardTitle>
-                    <CardDescription>{description}</CardDescription>
-                  </CardHeader>
-                </Card>
-              </Reveal>
-            ))}
-          </div>
-        </PageContainer>
-      </section>
-
 
       <TrustMetricsSection />
 
@@ -129,29 +55,6 @@ export default function Home() {
                 <AssistantCta />
               </CardContent>
             </Card>
-          </Reveal>
-        </PageContainer>
-      </section>
-
-      <section aria-labelledby="cta-heading" className="py-[var(--section-space)]">
-        <PageContainer>
-          <Reveal className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-primary px-6 py-8 text-primary-foreground shadow-card sm:flex-row sm:items-center">
-            <div>
-              <h2 id="cta-heading" className="font-heading text-xl font-semibold tracking-tight">
-                Ready when you are
-              </h2>
-              <p className="mt-1 text-sm text-primary-foreground">
-                Create an account to keep appointments, payments, and care notes in one place.
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="secondary" type="button" disabled title="Available with the auth stage">
-                Log in
-              </Button>
-              <Button variant="secondary" type="button" disabled title="Available with the auth stage">
-                Register
-              </Button>
-            </div>
           </Reveal>
         </PageContainer>
       </section>
